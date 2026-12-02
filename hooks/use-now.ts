@@ -2,15 +2,16 @@
 
 import * as React from "react"
 
-/** Current time, ticking every second. null until mounted to avoid hydration drift. */
-export function useNow(intervalMs = 1000) {
-  const [now, setNow] = React.useState<number | null>(null)
+function subscribe(onTick: () => void) {
+  const id = window.setInterval(onTick, 1000)
+  return () => window.clearInterval(id)
+}
 
-  React.useEffect(() => {
-    setNow(Date.now())
-    const id = window.setInterval(() => setNow(Date.now()), intervalMs)
-    return () => window.clearInterval(id)
-  }, [intervalMs])
+// Floored to the second so repeated reads within one tick stay equal
+const getSnapshot = () => Math.floor(Date.now() / 1000) * 1000
+const getServerSnapshot = () => null
 
-  return now
+/** Current time, ticking every second. null on the server to avoid hydration drift. */
+export function useNow() {
+  return React.useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 }

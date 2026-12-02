@@ -11,13 +11,13 @@ export function SiteHeader() {
         <nav className="flex items-center gap-1">
           <Link
             href="/"
-            className="text-muted-foreground hover:text-foreground px-3 py-2 text-sm transition-colors"
+            className="px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             Send
           </Link>
           <Link
             href="/r"
-            className="text-muted-foreground hover:text-foreground px-3 py-2 text-sm transition-colors"
+            className="px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             Receive
           </Link>

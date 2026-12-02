@@ -1,5 +1,4 @@
 import Link from "next/link"
-
 import { Config } from "@/config"
 
 import { cn } from "@/lib/utils"
@@ -10,13 +9,13 @@ export function Logo({ className }: { className?: string }) {
     <Link
       href="/"
       className={cn(
-        "focus-visible:ring-ring/50 inline-flex items-center gap-2 outline-none focus-visible:ring-2",
+        "inline-flex items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
         className
       )}
     >
       <svg
         viewBox="0 0 20 14"
-        className="text-primary h-3.5 w-5"
+        className="h-3.5 w-5 text-primary"
         aria-hidden="true"
       >
         <path

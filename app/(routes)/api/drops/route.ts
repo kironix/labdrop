@@ -1,11 +1,6 @@
 import { after } from "next/server"
 
-import {
-  errorResponse,
-  getClientIp,
-  json,
-  readJson,
-} from "@/lib/api-response"
+import { errorResponse, getClientIp, json, readJson } from "@/lib/api-response"
 import { createDrop, purgeExpiredDrops } from "@/lib/drop-service"
 import { createDropSchema } from "@/lib/schema"
 

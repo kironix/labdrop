@@ -1,14 +1,9 @@
 import "server-only"
 
 import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto"
-import bcrypt from "bcryptjs"
-
-import type {
-  TClaimResponse,
-  TCreateDropResponse,
-  TDropMeta,
-} from "@/types"
 import { Config } from "@/config"
+import type { TClaimResponse, TCreateDropResponse, TDropMeta } from "@/types"
+import bcrypt from "bcryptjs"
 
 import { ApiError } from "@/lib/api-response"
 import { highlightCode } from "@/lib/highlight"
@@ -125,7 +120,7 @@ export async function createDrop(
     maxDownloads: input.maxDownloads,
     destroyTokenHash: hashToken(destroyToken),
     // Text is ready at once; files wait for the browser to finish uploading
-    status: isText ? "ready" : "pending",
+    status: (isText ? "ready" : "pending") as "ready" | "pending",
     expiresAt,
     purgeAt: isText
       ? expiresAt

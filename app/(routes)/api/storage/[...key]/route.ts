@@ -4,11 +4,14 @@ import path from "node:path"
 import { Readable, Transform } from "node:stream"
 import { pipeline } from "node:stream/promises"
 import type { NextRequest } from "next/server"
-
 import { Config } from "@/config"
 
 import { ApiError, errorResponse } from "@/lib/api-response"
-import { contentDisposition, getStorage, STORAGE_KEY_PATTERN } from "@/lib/storage"
+import {
+  contentDisposition,
+  getStorage,
+  STORAGE_KEY_PATTERN,
+} from "@/lib/storage"
 import { localPathFor, verifyLocalSignature } from "@/lib/storage/local"
 
 /**

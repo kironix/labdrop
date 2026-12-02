@@ -53,7 +53,7 @@ export default function RootLayout({
       <body suppressHydrationWarning>
         <a
           href="#main-content"
-          className="bg-background text-foreground focus:ring-ring sr-only fixed top-4 left-4 z-100 border px-3 py-2 focus:not-sr-only focus:ring-2 focus:outline-none"
+          className="sr-only fixed top-4 left-4 z-100 border bg-background px-3 py-2 text-foreground focus:not-sr-only focus:ring-2 focus:ring-ring focus:outline-none"
         >
           Skip to main content
         </a>

@@ -40,7 +40,7 @@ export function Segmented<T extends string | number>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn("bg-muted inline-flex border p-0.5", className)}
+      className={cn("inline-flex border bg-muted p-0.5", className)}
     >
       {options.map((option, index) => {
         const checked = option.value === value
@@ -57,9 +57,9 @@ export function Segmented<T extends string | number>({
             onClick={() => onChange(option.value)}
             onKeyDown={(e) => onKeyDown(e, index)}
             className={cn(
-              "focus-visible:ring-ring/50 h-8 flex-1 px-3 text-[13px] whitespace-nowrap transition-colors outline-none focus-visible:ring-2",
+              "h-8 flex-1 px-3 text-[13px] whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
               checked
-                ? "bg-card text-foreground ring-border shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1"
+                ? "bg-card text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-border"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >

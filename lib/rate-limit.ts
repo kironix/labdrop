@@ -1,7 +1,7 @@
 import "server-only"
 
-import { connectToDatabase } from "@/lib/mongodb"
 import { RateLimitModel } from "@/lib/models/rate-limit.model"
+import { connectToDatabase } from "@/lib/mongodb"
 
 type Rule = { limit: number; windowMs: number }
 

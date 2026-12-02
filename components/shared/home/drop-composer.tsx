@@ -1,0 +1,474 @@
+"use client"
+
+import * as React from "react"
+import { useRouter } from "next/navigation"
+import { Config, type ExpiryValue } from "@/config"
+import type { TDropType } from "@/types"
+import { formatBytes, pluralize } from "@/utils"
+import { FileIcon, FileTextIcon, UploadIcon, XIcon } from "lucide-react"
+import { toast } from "sonner"
+
+import { api, RequestError, uploadWithProgress } from "@/lib/api-client"
+import { LANGUAGES, type LanguageValue } from "@/lib/schema"
+import { saveSenderTicket } from "@/lib/sender-tickets"
+import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
+import { Segmented } from "@/components/segmented"
+
+const modeOptions = [
+  {
+    value: "file",
+    label: (
+      <span className="inline-flex items-center gap-2">
+        <FileIcon className="size-4" strokeWidth={1.5} /> File
+      </span>
+    ),
+  },
+  {
+    value: "text",
+    label: (
+      <span className="inline-flex items-center gap-2">
+        <FileTextIcon className="size-4" strokeWidth={1.5} /> Note or code
+      </span>
+    ),
+  },
+] as const
+
+const expiryOptions = Config.expiryOptions.map((o) => ({
+  value: o.value as ExpiryValue,
+  label: o.label,
+}))
+
+const downloadOptions = Config.downloadOptions.map((n) => ({
+  value: n as number,
+  label: n === 1 ? "Once" : `${n} times`,
+}))
+
+const languageItems = LANGUAGES.map((l) => ({ value: l.value, label: l.label }))
+
+type Phase =
+  | { kind: "idle" }
+  | { kind: "creating" }
+  | { kind: "uploading"; percent: number }
+  | { kind: "finishing" }
+
+function FieldLabel({
+  htmlFor,
+  children,
+  hint,
+}: {
+  htmlFor?: string
+  children: React.ReactNode
+  hint?: React.ReactNode
+}) {
+  return (
+    <div className="flex items-baseline justify-between gap-4">
+      <label htmlFor={htmlFor} className="text-[13px] font-medium">
+        {children}
+      </label>
+      {hint && (
+        <span className="font-mono text-xs text-muted-foreground">{hint}</span>
+      )}
+    </div>
+  )
+}
+
+export function DropComposer({ className }: { className?: string }) {
+  const router = useRouter()
+  const inputRef = React.useRef<HTMLInputElement>(null)
+
+  const [mode, setMode] = React.useState<TDropType>("file")
+  const [files, setFiles] = React.useState<File[]>([])
+  const [dragging, setDragging] = React.useState(false)
+  const [text, setText] = React.useState("")
+  const [language, setLanguage] = React.useState<LanguageValue>("plaintext")
+  const [expiry, setExpiry] = React.useState<ExpiryValue>("10m")
+  const [maxDownloads, setMaxDownloads] = React.useState(1)
+  const [password, setPassword] = React.useState("")
+  const [phase, setPhase] = React.useState<Phase>({ kind: "idle" })
+  const [error, setError] = React.useState<string | null>(null)
+
+  const totalSize = files.reduce((sum, f) => sum + f.size, 0)
+  const overSize = totalSize > Config.limits.maxDropBytes
+  const busy = phase.kind !== "idle"
+
+  function addFiles(list: FileList | null) {
+    if (!list?.length) return
+    setError(null)
+    setFiles((current) => {
+      const next = [...current]
+      for (const file of Array.from(list)) {
+        const dupe = next.some(
+          (f) => f.name === file.name && f.size === file.size
+        )
+        if (!dupe) next.push(file)
+      }
+      if (next.length > Config.limits.maxFiles) {
+        toast.error(`Up to ${Config.limits.maxFiles} files in one drop`)
+      }
+      return next.slice(0, Config.limits.maxFiles)
+    })
+  }
+
+  // Pasting a file or screenshot anywhere on the page adds it
+  React.useEffect(() => {
+    function onPaste(event: ClipboardEvent) {
+      if (mode !== "file" || busy) return
+      const pasted = event.clipboardData?.files
+      if (pasted?.length) {
+        event.preventDefault()
+        addFiles(pasted)
+      }
+    }
+    window.addEventListener("paste", onPaste)
+    return () => window.removeEventListener("paste", onPaste)
+  }, [mode, busy])
+
+  function validate() {
+    if (mode === "file") {
+      if (files.length === 0) return "Add a file first"
+      if (files.some((f) => f.size === 0)) return "Empty files can't be sent"
+      if (overSize)
+        return `Files add up to more than ${formatBytes(Config.limits.maxDropBytes)}`
+    } else if (!text.trim()) {
+      return "Write or paste something first"
+    }
+    if (password && password.length < Config.limits.minPasswordLength) {
+      return `Password needs at least ${Config.limits.minPasswordLength} characters`
+    }
+    return null
+  }
+
+  async function onSubmit(event: React.FormEvent) {
+    event.preventDefault()
+    const problem = validate()
+    if (problem) {
+      setError(problem)
+      return
+    }
+
+    setError(null)
+    setPhase({ kind: "creating" })
+
+    let created: Awaited<ReturnType<typeof api.createDrop>> | null = null
+
+    try {
+      const common = {
+        expiry,
+        maxDownloads,
+        password: password || undefined,
+      }
+
+      created = await api.createDrop(
+        mode === "text"
+          ? { ...common, type: "text", text, language }
+          : {
+              ...common,
+              type: "file",
+              files: files.map((f) => ({
+                name: f.name,
+                size: f.size,
+                contentType: f.type || "application/octet-stream",
+              })),
+            }
+      )
+
+      if (mode === "file") {
+        const loaded = files.map(() => 0)
+        setPhase({ kind: "uploading", percent: 0 })
+
+        await Promise.all(
+          files.map((file, i) =>
+            uploadWithProgress(created!.uploads[i], file, (bytes) => {
+              loaded[i] = bytes
+              const sum = loaded.reduce((a, b) => a + b, 0)
+              setPhase({
+                kind: "uploading",
+                percent: Math.min(99, Math.round((sum / totalSize) * 100)),
+              })
+            })
+          )
+        )
+
+        setPhase({ kind: "finishing" })
+        await api.finalizeDrop(created.code, created.destroyToken)
+      }
+
+      saveSenderTicket({
+        code: created.code,
+        destroyToken: created.destroyToken,
+        expiresAt: created.expiresAt,
+        maxDownloads: created.maxDownloads,
+        type: mode,
+        label:
+          mode === "file"
+            ? files.length === 1
+              ? files[0].name
+              : `${files[0].name} and ${pluralize(files.length - 1, "more file")}`
+            : language === "plaintext"
+              ? "Text note"
+              : `${LANGUAGES.find((l) => l.value === language)?.label} snippet`,
+        passwordProtected: Boolean(password),
+        createdAt: new Date().toISOString(),
+      })
+
+      router.push(`/sent/${created.code}`)
+    } catch (err) {
+      // Don't leave a half-uploaded drop behind
+      if (created) {
+        api.destroyDrop(created.code, created.destroyToken).catch(() => {})
+      }
+      setError(
+        err instanceof RequestError ? err.message : "Something went wrong"
+      )
+      setPhase({ kind: "idle" })
+    }
+  }
+
+  const submitLabel =
+    phase.kind === "creating"
+      ? "Creating drop"
+      : phase.kind === "uploading"
+        ? `Uploading ${phase.percent}%`
+        : phase.kind === "finishing"
+          ? "Checking upload"
+          : "Create drop"
+
+  return (
+    <form
+      onSubmit={onSubmit}
+      className={cn("border bg-card", className)}
+      aria-busy={busy}
+    >
+      <div className="flex items-center justify-between gap-4 border-b px-5 py-3 sm:px-6">
+        <Segmented
+          label="What to send"
+          value={mode}
+          onChange={(v) => {
+            setMode(v)
+            setError(null)
+          }}
+          options={modeOptions}
+        />
+        <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
+          {mode === "file"
+            ? `Up to ${formatBytes(Config.limits.maxDropBytes)}`
+            : `${text.length.toLocaleString("en-US")} chars`}
+        </span>
+      </div>
+
+      <div className="flex flex-col gap-6 p-5 sm:p-6">
+        {mode === "file" ? (
+          <div className="flex flex-col gap-3">
+            <div
+              role="button"
+              tabIndex={0}
+              aria-label="Choose files"
+              onClick={() => inputRef.current?.click()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault()
+                  inputRef.current?.click()
+                }
+              }}
+              onDragOver={(e) => {
+                e.preventDefault()
+                setDragging(true)
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault()
+                setDragging(false)
+                addFiles(e.dataTransfer.files)
+              }}
+              className={cn(
+                "flex min-h-40 flex-col items-center justify-center gap-3 border border-dashed px-6 py-10 text-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+                dragging
+                  ? "border-primary bg-primary/5"
+                  : "border-input hover:bg-muted/60"
+              )}
+            >
+              <UploadIcon
+                className="size-5 text-muted-foreground"
+                strokeWidth={1.5}
+              />
+              <div className="flex flex-col gap-1">
+                <p className="text-sm">
+                  Drop files here or{" "}
+                  <span className="font-medium text-accent-ink underline-offset-4 hover:underline">
+                    browse
+                  </span>
+                </p>
+                <p className="text-[13px] text-muted-foreground">
+                  PDFs, images, archives, code. You can also paste a screenshot.
+                </p>
+              </div>
+              <input
+                ref={inputRef}
+                type="file"
+                multiple
+                className="sr-only"
+                tabIndex={-1}
+                onChange={(e) => {
+                  addFiles(e.target.files)
+                  e.target.value = ""
+                }}
+              />
+            </div>
+
+            {files.length > 0 && (
+              <ul className="divide-y border">
+                {files.map((file, index) => (
+                  <li
+                    key={`${file.name}-${file.size}-${index}`}
+                    className="flex h-11 items-center gap-3 pr-1.5 pl-3"
+                  >
+                    <FileIcon
+                      className="size-4 shrink-0 text-muted-foreground"
+                      strokeWidth={1.5}
+                    />
+                    <span className="min-w-0 flex-1 truncate text-sm">
+                      {file.name}
+                    </span>
+                    <span className="font-mono text-xs text-muted-foreground">
+                      {formatBytes(file.size)}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      disabled={busy}
+                      aria-label={`Remove ${file.name}`}
+                      onClick={() =>
+                        setFiles((f) => f.filter((_, i) => i !== index))
+                      }
+                    >
+                      <XIcon strokeWidth={1.5} />
+                    </Button>
+                  </li>
+                ))}
+                <li className="flex h-9 items-center justify-between px-3 font-mono text-xs text-muted-foreground">
+                  <span>{pluralize(files.length, "file")}</span>
+                  <span className={cn(overSize && "text-destructive")}>
+                    {formatBytes(totalSize)} of{" "}
+                    {formatBytes(Config.limits.maxDropBytes)}
+                  </span>
+                </li>
+              </ul>
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3">
+            <Textarea
+              aria-label="Note or code"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Paste a link, a note or some code"
+              spellCheck={language === "plaintext"}
+              maxLength={Config.limits.maxTextLength}
+              className="min-h-56 resize-y px-3 py-2.5 font-mono text-[13px] leading-5 md:text-[13px]"
+            />
+            <div className="flex items-center gap-3">
+              <span className="text-[13px] text-muted-foreground">
+                Highlight as
+              </span>
+              <Select
+                items={languageItems}
+                value={language}
+                onValueChange={(v) => v && setLanguage(v as LanguageValue)}
+              >
+                <SelectTrigger className="h-8 min-w-36 text-[13px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {languageItems.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        )}
+
+        <div className="grid gap-6 sm:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <FieldLabel>Burns after</FieldLabel>
+            <Segmented
+              label="Expires after"
+              value={expiry}
+              onChange={setExpiry}
+              options={expiryOptions}
+              className="w-full"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <FieldLabel>Can be opened</FieldLabel>
+            <Segmented
+              label="Number of opens"
+              value={maxDownloads}
+              onChange={setMaxDownloads}
+              options={downloadOptions}
+              className="w-full"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <FieldLabel htmlFor="drop-password" hint="Optional">
+            Password
+          </FieldLabel>
+          <Input
+            id="drop-password"
+            type="password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            maxLength={Config.limits.maxPasswordLength}
+            placeholder="Asked for before opening"
+            className="h-10 px-3 text-sm md:text-sm"
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-col-reverse gap-3 border-t px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p
+          role={error ? "alert" : undefined}
+          className={cn(
+            "text-[13px]",
+            error ? "text-destructive" : "text-muted-foreground"
+          )}
+        >
+          {error ??
+            (maxDownloads === 1
+              ? "Deleted after the first open"
+              : `Deleted after ${maxDownloads} opens or when time runs out`)}
+        </p>
+        <Button
+          type="submit"
+          disabled={busy}
+          className="relative h-11 overflow-hidden px-5 text-sm disabled:opacity-100 sm:min-w-40"
+        >
+          {phase.kind === "uploading" && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 origin-left bg-white/15 transition-transform duration-200"
+              style={{ transform: `scaleX(${phase.percent / 100})` }}
+            />
+          )}
+          <span className="relative">{submitLabel}</span>
+        </Button>
+      </div>
+    </form>
+  )
+}

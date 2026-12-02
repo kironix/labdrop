@@ -1,9 +1,8 @@
 import "server-only"
 
 import { NextResponse } from "next/server"
-import * as z from "zod"
-
 import type { TApiError } from "@/types"
+import * as z from "zod"
 
 import { env } from "@/lib/env"
 
@@ -63,13 +62,15 @@ export async function readJson(request: Request) {
  * Best-effort client IP for rate limiting. Forwarded headers are only
  * trusted behind a known proxy (Vercel, or TRUST_PROXY=true).
  */
-export function getClientIp(request: Request) {
+export function getClientIp(source: Request | Headers) {
+  const headers = source instanceof Headers ? source : source.headers
+
   if (env.trustProxy) {
-    const forwarded = request.headers.get("x-forwarded-for")
+    const forwarded = headers.get("x-forwarded-for")
     const first = forwarded?.split(",")[0]?.trim()
     if (first) return first
 
-    const real = request.headers.get("x-real-ip")?.trim()
+    const real = headers.get("x-real-ip")?.trim()
     if (real) return real
   }
 

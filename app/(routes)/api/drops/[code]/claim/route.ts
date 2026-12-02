@@ -1,11 +1,6 @@
 import type { NextRequest } from "next/server"
 
-import {
-  errorResponse,
-  getClientIp,
-  json,
-  readJson,
-} from "@/lib/api-response"
+import { errorResponse, getClientIp, json, readJson } from "@/lib/api-response"
 import { claimDrop } from "@/lib/drop-service"
 import { claimDropSchema, pinSchema } from "@/lib/schema"
 

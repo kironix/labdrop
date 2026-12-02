@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { OTPInput, OTPInputContext, REGEXP_ONLY_DIGITS } from "input-otp"
+import { OTPInput, REGEXP_ONLY_DIGITS, type SlotProps } from "input-otp"
 
 import { cn } from "@/lib/utils"
 
@@ -30,7 +30,7 @@ function Cell({
   return (
     <span
       className={cn(
-        "bg-card font-display flex items-center justify-center border font-medium tabular-nums",
+        "flex items-center justify-center border bg-card font-display font-medium tabular-nums",
         cellSize[size],
         className
       )}
@@ -50,7 +50,12 @@ function Groups({
   const gap = size === "lg" ? "gap-1.5 sm:gap-2" : "gap-1"
 
   return (
-    <span className={cn("flex items-center", size === "sm" ? "gap-2" : "gap-3 sm:gap-4")}>
+    <span
+      className={cn(
+        "flex items-center",
+        size === "sm" ? "gap-2" : "gap-3 sm:gap-4"
+      )}
+    >
       {[0, 3].map((start) => (
         <span key={start} className={cn("flex", gap)}>
           {[0, 1, 2].map((i) => render(start + i))}
@@ -87,22 +92,19 @@ export function PinDisplay({
   )
 }
 
-function InputCell({ index, size }: { index: number; size: PinSize }) {
-  const ctx = React.useContext(OTPInputContext)
-  const slot = ctx.slots[index]
-
+function InputCell({ slot, size }: { slot?: SlotProps; size: PinSize }) {
   return (
     <Cell
       size={size}
       className={cn(
         "relative transition-colors",
-        slot?.isActive && "border-primary ring-primary/25 z-10 ring-2"
+        slot?.isActive && "z-10 border-primary ring-2 ring-primary/25"
       )}
     >
       {slot?.char}
       {slot?.hasFakeCaret && (
         <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <span className="animate-caret-blink bg-foreground h-1/2 w-px" />
+          <span className="h-1/2 w-px animate-caret-blink bg-foreground" />
         </span>
       )}
     </Cell>
@@ -142,8 +144,11 @@ export function PinInput({
       disabled={disabled}
       aria-invalid={invalid || undefined}
       containerClassName="flex items-center has-disabled:opacity-50"
-      render={() => (
-        <Groups size={size} render={(i) => <InputCell key={i} index={i} size={size} />} />
+      render={({ slots }) => (
+        <Groups
+          size={size}
+          render={(i) => <InputCell key={i} slot={slots[i]} size={size} />}
+        />
       )}
     />
   )

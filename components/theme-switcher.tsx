@@ -24,7 +24,7 @@ export function ThemeSwitcher({ className }: { className?: string }) {
     <button
       onClick={handleClick}
       className={cn(
-        "text-primary bg-primary/5 hover:bg-primary/10 cursor-pointer p-2 transition-colors",
+        "cursor-pointer bg-primary/5 p-2 text-accent-ink transition-colors hover:bg-primary/10",
         className
       )}
     >

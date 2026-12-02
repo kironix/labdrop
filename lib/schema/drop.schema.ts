@@ -1,6 +1,5 @@
-import * as z from "zod"
-
 import { Config } from "@/config"
+import * as z from "zod"
 
 export const LANGUAGES = [
   { value: "plaintext", label: "Plain text" },
@@ -84,8 +83,7 @@ export const createFileDropSchema = baseDropSchema.extend({
     .max(Config.limits.maxFiles, `Up to ${Config.limits.maxFiles} files`)
     .refine(
       (files) =>
-        files.reduce((sum, f) => sum + f.size, 0) <=
-        Config.limits.maxDropBytes,
+        files.reduce((sum, f) => sum + f.size, 0) <= Config.limits.maxDropBytes,
       `Files add up to more than ${Config.limits.maxDropBytes / 1024 / 1024} MB`
     ),
 })
