@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 const cellSize = {
   sm: "h-9 w-7 text-[15px]",
   md: "h-12 w-10 text-xl",
-  lg: "h-16 w-12 text-[28px] sm:h-[72px] sm:w-14 sm:text-[32px]",
+  lg: "h-12 w-8 text-2xl min-[440px]:h-16 min-[440px]:w-12 min-[440px]:text-[28px] sm:h-[72px] sm:w-14 sm:text-[32px]",
 } as const
 
 type PinSize = keyof typeof cellSize
@@ -42,13 +42,17 @@ function Groups({
   size: PinSize
   render: (index: number) => React.ReactNode
 }) {
-  const gap = size === "lg" ? "gap-1.5 sm:gap-2" : "gap-1"
+  const gap = size === "lg" ? "gap-1 min-[440px]:gap-1.5 sm:gap-2" : "gap-1"
 
   return (
     <span
       className={cn(
         "flex items-center",
-        size === "sm" ? "gap-2" : "gap-3 sm:gap-4"
+        size === "sm"
+          ? "gap-2"
+          : size === "lg"
+            ? "gap-2 min-[440px]:gap-3 sm:gap-4"
+            : "gap-3 sm:gap-4"
       )}
     >
       {[0, 3].map((start) => (

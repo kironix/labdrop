@@ -168,7 +168,7 @@ export function ClaimTicket({ code }: { code: string }) {
       <article
         aria-label={`Drop ${formatPin(code)}`}
         className={cn(
-          "relative grid overflow-hidden border bg-card transition-opacity duration-300 sm:grid-cols-[minmax(0,1fr)_auto_auto]",
+          "relative grid overflow-hidden border bg-card transition-opacity duration-300 md:grid-cols-[minmax(0,1fr)_auto_auto]",
           ended && "opacity-90"
         )}
       >
@@ -250,12 +250,12 @@ export function ClaimTicket({ code }: { code: string }) {
         </div>
 
         <div aria-hidden="true" className="relative">
-          <div className="perforation-x h-px w-full sm:hidden" />
-          <div className="perforation hidden h-full w-px sm:block" />
-          <span className="absolute top-1/2 -left-2.5 size-5 -translate-y-1/2 rounded-full border bg-background sm:hidden" />
-          <span className="absolute top-1/2 -right-2.5 size-5 -translate-y-1/2 rounded-full border bg-background sm:hidden" />
-          <span className="absolute -top-2.5 left-1/2 hidden size-5 -translate-x-1/2 rounded-full border bg-background sm:block" />
-          <span className="absolute -bottom-2.5 left-1/2 hidden size-5 -translate-x-1/2 rounded-full border bg-background sm:block" />
+          <div className="perforation-x h-px w-full md:hidden" />
+          <div className="perforation hidden h-full w-px md:block" />
+          <span className="absolute top-1/2 -left-2.5 size-5 -translate-y-1/2 rounded-full border bg-background md:hidden" />
+          <span className="absolute top-1/2 -right-2.5 size-5 -translate-y-1/2 rounded-full border bg-background md:hidden" />
+          <span className="absolute -top-2.5 left-1/2 hidden size-5 -translate-x-1/2 rounded-full border bg-background md:block" />
+          <span className="absolute -bottom-2.5 left-1/2 hidden size-5 -translate-x-1/2 rounded-full border bg-background md:block" />
         </div>
 
         <div

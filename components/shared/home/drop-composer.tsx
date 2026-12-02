@@ -45,7 +45,7 @@ const modeOptions = [
 
 const expiryOptions = Config.expiryOptions.map((o) => ({
   value: o.value as ExpiryValue,
-  label: o.label,
+  label: o.label.replace("minutes", "min"),
 }))
 
 const downloadOptions = Config.downloadOptions.map((n) => ({

@@ -97,7 +97,7 @@ export function uploadWithProgress(
       for (const [name, value] of Object.entries(target.fields)) {
         form.append(name, value)
       }
-      form.append("file", file)
+      form.append("file", file, "upload")
       xhr.send(form)
     } else {
       xhr.send(file)

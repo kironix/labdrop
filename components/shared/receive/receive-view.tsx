@@ -25,6 +25,10 @@ import { PinDisplay } from "@/components/pin"
 
 import { DropGone } from "./drop-gone"
 
+function isCode(language: string | null) {
+  return Boolean(language && language !== "plaintext")
+}
+
 function languageLabel(value: string | null) {
   return LANGUAGES.find((l) => l.value === value)?.label ?? "Plain text"
 }
@@ -93,7 +97,9 @@ export function ReceiveView({ meta }: { meta: TDropMeta }) {
 
   const actionLabel =
     meta.type === "text"
-      ? "Show note"
+      ? isCode(meta.language)
+        ? "Show code"
+        : "Show note"
       : meta.files.length === 1
         ? "Download file"
         : `Download ${meta.files.length} files`
@@ -103,7 +109,9 @@ export function ReceiveView({ meta }: { meta: TDropMeta }) {
       <div className="flex flex-col gap-2">
         <h1 className="text-2xl font-medium">
           {meta.type === "text"
-            ? "Someone sent you a note"
+            ? isCode(meta.language)
+              ? "Someone sent you some code"
+              : "Someone sent you a note"
             : `Someone sent you ${pluralize(meta.files.length, "file")}`}
         </h1>
         <p className="text-muted-foreground">
@@ -137,7 +145,7 @@ export function ReceiveView({ meta }: { meta: TDropMeta }) {
               strokeWidth={1.5}
             />
             <span className="text-sm">
-              {meta.language && meta.language !== "plaintext"
+              {isCode(meta.language)
                 ? `${languageLabel(meta.language)} snippet`
                 : "Text note"}
             </span>
@@ -238,7 +246,9 @@ function ClaimedView({
       <div className="flex flex-col gap-2">
         <h1 className="text-2xl font-medium">
           {result.type === "text"
-            ? "Here's the note"
+            ? isCode(result.language)
+              ? "Here's the code"
+              : "Here's the note"
             : result.files.length === 1
               ? "Downloading your file"
               : `Downloading ${result.files.length} files`}

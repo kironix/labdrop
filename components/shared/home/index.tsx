@@ -21,7 +21,7 @@ export function Home({ maxFileBytes }: { maxFileBytes?: number }) {
         tabIndex={-1}
         className="mx-auto w-full max-w-6xl flex-1 px-6 pt-12 pb-20 outline-none lg:pt-20"
       >
-        <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16">
           <div className="enter flex min-w-0 flex-col gap-10">
             <div className="flex flex-col gap-4">
               <h1 className="max-w-[20ch] font-display text-[32px] leading-[1.1] font-medium tracking-[-0.02em] text-balance sm:text-[44px]">
