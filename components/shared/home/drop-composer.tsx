@@ -72,7 +72,7 @@ function FieldLabel({
 }) {
   return (
     <div className="flex items-baseline justify-between gap-4">
-      <label htmlFor={htmlFor} className="text-[13px] font-medium">
+      <label htmlFor={htmlFor} className="text-caption font-medium">
         {children}
       </label>
       {hint && (
@@ -87,7 +87,7 @@ export function DropComposer({
   maxFileBytes = Config.limits.maxDropBytes,
 }: {
   className?: string
-  /** Per-file limit of the storage backend */
+
   maxFileBytes?: number
 }) {
   const router = useRouter()
@@ -128,7 +128,6 @@ export function DropComposer({
     })
   }
 
-  // Pasting a file or screenshot anywhere on the page adds it
   React.useEffect(() => {
     function onPaste(event: ClipboardEvent) {
       if (mode !== "file" || busy) return
@@ -234,7 +233,6 @@ export function DropComposer({
 
       router.push(`/sent/${created.code}`)
     } catch (err) {
-      // Don't leave a half-uploaded drop behind
       if (created) {
         api.destroyDrop(created.code, created.destroyToken).catch(() => {})
       }
@@ -321,7 +319,7 @@ export function DropComposer({
                     browse
                   </span>
                 </p>
-                <p className="text-[13px] text-muted-foreground">
+                <p className="text-caption text-muted-foreground">
                   PDFs, images, archives, code. You can also paste a screenshot.
                 </p>
               </div>
@@ -395,10 +393,10 @@ export function DropComposer({
               placeholder="Paste a link, a note or some code"
               spellCheck={language === "plaintext"}
               maxLength={Config.limits.maxTextLength}
-              className="min-h-56 resize-y px-3 py-2.5 font-mono text-[13px] leading-5 md:text-[13px]"
+              className="min-h-56 resize-y px-3 py-2.5 font-mono text-caption leading-5 md:text-caption"
             />
             <div className="flex items-center gap-3">
-              <span className="text-[13px] text-muted-foreground">
+              <span className="text-caption text-muted-foreground">
                 Highlight as
               </span>
               <Select
@@ -406,7 +404,7 @@ export function DropComposer({
                 value={language}
                 onValueChange={(v) => v && setLanguage(v as LanguageValue)}
               >
-                <SelectTrigger className="h-8 min-w-36 text-[13px]">
+                <SelectTrigger className="h-8 min-w-36 text-caption">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -465,7 +463,7 @@ export function DropComposer({
         <p
           role={error ? "alert" : undefined}
           className={cn(
-            "text-[13px]",
+            "text-caption",
             error ? "text-destructive" : "text-muted-foreground"
           )}
         >

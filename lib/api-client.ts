@@ -50,18 +50,15 @@ export const api = {
       body: JSON.stringify(input),
     })
   },
-
   finalizeDrop(code: string, destroyToken: string) {
     return request<{ ok: true }>(`/api/drops/${code}/finalize`, {
       method: "POST",
       headers: { "x-destroy-token": destroyToken },
     })
   },
-
   getDrop(code: string) {
     return request<TDropMeta>(`/api/drops/${code}`, { cache: "no-store" })
   },
-
   claimDrop(code: string, password?: string) {
     return request<TClaimResponse>(`/api/drops/${code}/claim`, {
       method: "POST",
@@ -69,7 +66,6 @@ export const api = {
       body: JSON.stringify(password ? { password } : {}),
     })
   },
-
   destroyDrop(code: string, destroyToken: string) {
     return request<void>(`/api/drops/${code}`, {
       method: "DELETE",
@@ -78,7 +74,6 @@ export const api = {
   },
 }
 
-/** PUT with progress, which fetch can't report */
 export function uploadWithProgress(
   target: TUploadTarget,
   file: File,

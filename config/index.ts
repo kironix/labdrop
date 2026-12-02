@@ -34,7 +34,6 @@ export const Config = {
     senderTickets: `${titleKey}-sender-tickets`,
   },
   limits: {
-    /** Total size of all files in one drop */
     maxDropBytes: 25 * 1024 * 1024,
     maxFiles: 10,
     maxTextLength: 100_000,
@@ -48,14 +47,10 @@ export const Config = {
   ],
   downloadOptions: [1, 5, 10] as const,
   rateLimit: {
-    /** Failed PIN lookups or wrong passwords per IP */
     failedAttempts: { limit: 10, windowMs: 10 * MINUTE },
-    /** Drops created per IP */
     creates: { limit: 30, windowMs: 60 * MINUTE },
   },
-  /** How long a presigned download link stays valid after a claim */
   downloadUrlTtlSeconds: 5 * 60,
-  /** How long an upload may take before an unfinished drop is purged */
   uploadUrlTtlSeconds: 15 * 60,
 } as const
 

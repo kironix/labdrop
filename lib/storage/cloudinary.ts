@@ -8,12 +8,6 @@ import { env } from "@/lib/env"
 import { proxiedDownloadUrl } from "./signing"
 import type { StorageDriver } from "./types"
 
-/**
- * Files are uploaded straight from the browser as Cloudinary "raw"
- * resources with type "authenticated", so they have no public URL.
- * Downloads are streamed through /api/storage from a short-lived
- * private download link, which keeps the original file name.
- */
 const RESOURCE = { resource_type: "raw", type: "authenticated" } as const
 
 export function createCloudinaryDriver(): StorageDriver {
@@ -42,7 +36,6 @@ export function createCloudinaryDriver(): StorageDriver {
       env.cloudinary.maxFileBytes,
       Config.limits.maxDropBytes
     ),
-
     async createUploadTarget(file) {
       const params = {
         public_id: publicId(file.key),
@@ -65,7 +58,6 @@ export function createCloudinaryDriver(): StorageDriver {
         },
       }
     },
-
     async getSize(key) {
       try {
         const res = await cloudinary.api.resource(publicId(key), RESOURCE)
@@ -77,7 +69,6 @@ export function createCloudinaryDriver(): StorageDriver {
         throw error
       }
     },
-
     async createDownloadUrl(file) {
       return proxiedDownloadUrl(
         file.key,
@@ -86,7 +77,6 @@ export function createCloudinaryDriver(): StorageDriver {
         Config.downloadUrlTtlSeconds
       )
     },
-
     async read(key) {
       const url = cloudinary.utils.private_download_url(publicId(key), "", {
         ...RESOURCE,
@@ -105,9 +95,7 @@ export function createCloudinaryDriver(): StorageDriver {
         size: Number.isFinite(size) && size > 0 ? size : -1,
       }
     },
-
     async deleteMany(keys) {
-      // Admin API takes up to 100 public IDs per call
       for (let i = 0; i < keys.length; i += 100) {
         await cloudinary.api.delete_resources(
           keys.slice(i, i + 100).map(publicId),

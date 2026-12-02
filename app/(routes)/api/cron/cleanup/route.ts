@@ -2,7 +2,6 @@ import { ApiError, errorResponse, json } from "@/lib/api-response"
 import { purgeExpiredDrops } from "@/lib/drop-service"
 import { env } from "@/lib/env"
 
-/** Scheduled purge of expired and used-up drops. Vercel Cron sends CRON_SECRET. */
 export async function GET(request: Request) {
   try {
     const secret = env.cronSecret

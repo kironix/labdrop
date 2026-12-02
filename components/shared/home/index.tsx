@@ -1,3 +1,4 @@
+import { Backdrop } from "@/components/backdrop"
 import { CodeEntry } from "@/components/shared/receive/code-entry"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
@@ -12,7 +13,8 @@ const facts = [
 
 export function Home({ maxFileBytes }: { maxFileBytes?: number }) {
   return (
-    <div className="flex min-h-svh flex-col">
+    <div className="relative isolate flex min-h-svh flex-col">
+      <Backdrop />
       <SiteHeader />
       <main
         id="main-content"
@@ -43,7 +45,7 @@ export function Home({ maxFileBytes }: { maxFileBytes?: number }) {
                 <h2 id="receive-heading" className="text-base font-medium">
                   Got a code
                 </h2>
-                <p className="text-[13px] text-muted-foreground">
+                <p className="text-caption text-muted-foreground">
                   Type the 6 digits shown on the other screen
                 </p>
               </div>
@@ -54,7 +56,7 @@ export function Home({ maxFileBytes }: { maxFileBytes?: number }) {
               {facts.map((fact) => (
                 <li
                   key={fact}
-                  className="flex gap-3 text-[13px] leading-5 text-muted-foreground"
+                  className="flex gap-3 text-caption leading-5 text-muted-foreground"
                 >
                   <span
                     aria-hidden="true"

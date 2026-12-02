@@ -11,7 +11,6 @@ const rateLimitSchema = new Schema(
   { versionKey: false }
 )
 
-// Windows delete themselves once they end
 rateLimitSchema.index({ resetAt: 1 }, { expireAfterSeconds: 0 })
 
 export type RateLimitDocument = {

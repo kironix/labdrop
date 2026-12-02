@@ -4,7 +4,6 @@ import { Config } from "@/config"
 import { MARK_PATH, MARK_VIEWBOX } from "@/lib/brand/mark"
 import { cn } from "@/lib/utils"
 
-/** Wordmark with a small claim-ticket glyph */
 export function Logo({ className }: { className?: string }) {
   return (
     <Link

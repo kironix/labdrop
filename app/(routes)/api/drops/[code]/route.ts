@@ -4,7 +4,6 @@ import { ApiError, errorResponse, getClientIp, json } from "@/lib/api-response"
 import { destroyDrop, getDropMeta } from "@/lib/drop-service"
 import { pinSchema } from "@/lib/schema"
 
-/** Drop metadata: type, file names and sizes, lock state, downloads left */
 export async function GET(
   request: NextRequest,
   ctx: RouteContext<"/api/drops/[code]">
@@ -23,7 +22,6 @@ export async function GET(
   }
 }
 
-/** Sender destroys the drop early with the token from creation */
 export async function DELETE(
   request: NextRequest,
   ctx: RouteContext<"/api/drops/[code]">

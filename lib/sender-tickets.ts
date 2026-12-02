@@ -4,10 +4,6 @@ import * as React from "react"
 import { Config } from "@/config"
 import type { TSenderTicket } from "@/types"
 
-/**
- * The destroy token lives only in this tab's sessionStorage, so closing
- * the tab on a lab PC leaves nothing behind that could manage the drop.
- */
 function readRaw() {
   try {
     return sessionStorage.getItem(Config.keys.senderTickets) ?? "{}"
@@ -32,7 +28,6 @@ export function saveSenderTicket(ticket: TSenderTicket) {
 
 const noopSubscribe = () => () => {}
 
-/** undefined while rendering on the server, null when this tab has no ticket */
 export function useSenderTicket(code: string) {
   const raw = React.useSyncExternalStore(
     noopSubscribe,

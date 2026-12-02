@@ -6,7 +6,6 @@ export type TDropFileMeta = {
   contentType: string
 }
 
-/** Public metadata returned by GET /api/drops/:code. Never contains content. */
 export type TDropMeta = {
   code: string
   type: TDropType
@@ -25,10 +24,6 @@ export type TUploadTarget = {
   url: string
   method: "PUT" | "POST"
   headers: Record<string, string>
-  /**
-   * When set, send multipart form data: these fields plus the file under
-   * "file". Otherwise the raw file is the request body.
-   */
   fields?: Record<string, string>
 }
 
@@ -37,7 +32,6 @@ export type TCreateDropResponse = {
   destroyToken: string
   expiresAt: string
   maxDownloads: number
-  /** One per file, in the order the files were sent. Empty for text drops. */
   uploads: TUploadTarget[]
 }
 
@@ -57,7 +51,6 @@ export type TClaimResponse =
       remainingDownloads: number
     }
 
-/** What the sender's browser keeps in sessionStorage to manage a drop */
 export type TSenderTicket = {
   code: string
   destroyToken: string

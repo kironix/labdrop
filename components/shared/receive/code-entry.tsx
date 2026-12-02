@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { PinInput } from "@/components/pin"
 
-/** Type the 6-digit code from the sending device; opens it when complete */
 export function CodeEntry({
   autoFocus,
   size = "md",

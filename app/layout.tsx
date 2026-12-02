@@ -31,7 +31,6 @@ export const metadata: Metadata = {
     title: Config.title,
     description: Config.description,
   },
-  // Drops are private and short-lived; only the home page is worth indexing
   robots: { index: true, follow: false },
   referrer: "no-referrer",
 }

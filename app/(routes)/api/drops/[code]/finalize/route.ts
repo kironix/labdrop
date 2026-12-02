@@ -4,7 +4,6 @@ import { ApiError, errorResponse, json } from "@/lib/api-response"
 import { finalizeDrop } from "@/lib/drop-service"
 import { pinSchema } from "@/lib/schema"
 
-/** Sender calls this after every file upload finished */
 export async function POST(
   request: NextRequest,
   ctx: RouteContext<"/api/drops/[code]/finalize">

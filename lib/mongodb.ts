@@ -20,7 +20,6 @@ const cache: MongooseCache = globalForMongoose.__labdropMongoose ?? {
 
 globalForMongoose.__labdropMongoose = cache
 
-/** Reuses one connection across hot reloads and serverless invocations */
 export async function connectToDatabase() {
   if (cache.conn) return cache.conn
 

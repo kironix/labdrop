@@ -14,7 +14,6 @@ function secondsUntil(date: Date) {
   return Math.max(1, Math.ceil((date.getTime() - Date.now()) / 1000))
 }
 
-/** Reads the window without counting anything */
 export async function peekRateLimit(
   key: string,
   rule: Rule
@@ -33,10 +32,6 @@ export async function peekRateLimit(
   return { blocked: true, retryAfter: secondsUntil(doc.resetAt) }
 }
 
-/**
- * Counts one hit in a fixed window and reports whether the caller is now
- * over the limit. Atomic, so parallel requests can't slip past it.
- */
 export async function hitRateLimit(
   key: string,
   rule: Rule

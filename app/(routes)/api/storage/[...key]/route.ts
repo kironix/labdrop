@@ -15,11 +15,6 @@ import {
 import { localPathFor } from "@/lib/storage/local"
 import { verifyStorageUrl, type StorageOperation } from "@/lib/storage/signing"
 
-/**
- * Signed links into storage. PUT is the local-disk stand-in for presigned
- * uploads (development only). GET streams a file for drivers that don't
- * hand out direct links (local disk, Cloudinary), with its real name.
- */
 async function resolveKey(
   ctx: RouteContext<"/api/storage/[...key]">,
   op: StorageOperation,

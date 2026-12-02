@@ -4,12 +4,6 @@ import { createHmac, timingSafeEqual } from "node:crypto"
 
 import { env } from "@/lib/env"
 
-/**
- * Short-lived links to /api/storage, signed with APP_SECRET. Used for
- * local-disk uploads and for downloads that the app streams itself.
- * Every query value is covered by the signature, so a link can't be
- * edited to change the file name or content type it serves.
- */
 export type StorageOperation = "put" | "get"
 
 function sign(
@@ -44,7 +38,6 @@ export function signedStorageUrl(
   return `/api/storage/${key}?${params}`
 }
 
-/** Returns the signed extra values when the link is valid, else null */
 export function verifyStorageUrl(
   op: StorageOperation,
   key: string,
@@ -71,7 +64,6 @@ export function verifyStorageUrl(
   return extra
 }
 
-/** Download link for drivers whose files are streamed through the app */
 export function proxiedDownloadUrl(
   key: string,
   name: string,

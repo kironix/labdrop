@@ -13,12 +13,10 @@ export function formatBytes(bytes: number) {
   return `${value.toFixed(value < 10 ? 1 : 0)} ${units[unit]}`
 }
 
-/** 482915 → "482 915" */
 export function formatPin(code: string) {
   return `${code.slice(0, 3)} ${code.slice(3)}`
 }
 
-/** Time left until a date, as "9:42" under an hour, else "3 h 12 min" */
 export function formatTimeLeft(ms: number) {
   if (ms <= 0) return "0:00"
 

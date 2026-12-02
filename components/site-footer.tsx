@@ -3,7 +3,7 @@ import { Config } from "@/config"
 export function SiteFooter() {
   return (
     <footer className="border-t">
-      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-6 text-[13px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-6 text-caption text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
         <p>Deleted drops are gone for good. There is nothing to recover.</p>
         <p>
           Built by{" "}

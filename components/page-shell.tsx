@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils"
+import { Backdrop } from "@/components/backdrop"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 
@@ -10,7 +11,8 @@ export function PageShell({
   className?: string
 }) {
   return (
-    <div className="flex min-h-svh flex-col">
+    <div className="relative isolate flex min-h-svh flex-col">
+      <Backdrop />
       <SiteHeader />
       <main
         id="main-content"

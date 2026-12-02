@@ -28,7 +28,6 @@ function failedKey(ip: string) {
   return `fail:${ip}`
 }
 
-/** Blocks an IP that has guessed too many PINs or passwords */
 async function assertNotLockedOut(ip: string) {
   const state = await peekRateLimit(
     failedKey(ip),
@@ -130,7 +129,6 @@ export async function createDrop(
     passwordHash,
     maxDownloads: input.maxDownloads,
     destroyTokenHash: hashToken(destroyToken),
-    // Text is ready at once; files wait for the browser to finish uploading
     status: (isText ? "ready" : "pending") as "ready" | "pending",
     expiresAt,
     purgeAt: isText
@@ -168,7 +166,6 @@ export async function createDrop(
   }
 }
 
-/** Marks a file drop claimable once every object is in storage at the declared size */
 export async function finalizeDrop(code: string, destroyToken: string) {
   await connectToDatabase()
 
@@ -238,7 +235,6 @@ export async function claimDrop(
     }
   }
 
-  // Atomic: two receivers racing for the last download can't both win
   const claimed = await DropModel.findOneAndUpdate(
     {
       ...activeFilter(code),
@@ -282,7 +278,6 @@ export async function claimDrop(
   )
 
   if (usedUp) {
-    // Hidden at once; objects stay only until the download links lapse
     await DropModel.updateOne(
       { _id: claimed._id },
       {
@@ -319,13 +314,11 @@ export async function destroyDrop(
   await drop.deleteOne()
 }
 
-/** Deletes drops past purgeAt together with their stored objects */
 export async function purgeExpiredDrops(batchSize = 200) {
   await connectToDatabase()
 
   const now = new Date()
-  // Past expiry is purgeable even if purgeAt was left later, except burned
-  // drops, whose download links may still be in use until purgeAt
+
   const due = await DropModel.find({
     $or: [
       { purgeAt: { $lte: now } },

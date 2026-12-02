@@ -169,7 +169,7 @@ export function ReceiveView({ meta }: { meta: TDropMeta }) {
             <div className="flex flex-col gap-2">
               <label
                 htmlFor="claim-password"
-                className="flex items-center gap-2 text-[13px] font-medium"
+                className="flex items-center gap-2 text-caption font-medium"
               >
                 <LockIcon
                   className="size-3.5 text-muted-foreground"
@@ -196,7 +196,7 @@ export function ReceiveView({ meta }: { meta: TDropMeta }) {
             <p
               role={error ? "alert" : undefined}
               className={cn(
-                "text-[13px]",
+                "text-caption",
                 error ? "text-destructive" : "text-muted-foreground"
               )}
             >
@@ -257,7 +257,7 @@ function ClaimedView({
               variant="ghost"
               size="sm"
               onClick={() => copy(result.text)}
-              className="h-8 gap-2 px-3 text-[13px]"
+              className="h-8 gap-2 px-3 text-caption"
             >
               {copied ? (
                 <CheckIcon strokeWidth={1.5} />
@@ -271,7 +271,7 @@ function ClaimedView({
             {result.html ? (
               <div dangerouslySetInnerHTML={{ __html: result.html }} />
             ) : (
-              <pre className="font-mono text-[13px] leading-5 break-words whitespace-pre-wrap">
+              <pre className="font-mono text-caption leading-5 break-words whitespace-pre-wrap">
                 {result.text}
               </pre>
             )}
@@ -300,7 +300,7 @@ function ClaimedView({
                   download={file.name}
                   className={cn(
                     buttonVariants({ variant: "outline", size: "sm" }),
-                    "h-8 gap-2 px-3 text-[13px]"
+                    "h-8 gap-2 px-3 text-caption"
                   )}
                 >
                   <DownloadIcon strokeWidth={1.5} />
@@ -309,7 +309,7 @@ function ClaimedView({
               </li>
             ))}
           </ul>
-          <p className="border-t px-5 py-3 text-[13px] text-muted-foreground sm:px-6">
+          <p className="border-t px-5 py-3 text-caption text-muted-foreground sm:px-6">
             Download didn&apos;t start? Use Save. These links stop working in{" "}
             {Math.round(Config.downloadUrlTtlSeconds / 60)} minutes.
           </p>

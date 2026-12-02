@@ -5,11 +5,6 @@ import * as React from "react"
 import { BRAND_CRIMSON, BRAND_INK, markSvg } from "@/lib/brand/mark"
 import { cn } from "@/lib/utils"
 
-/**
- * QR in the LabDrop style: rounded ink modules, square crimson finder
- * eyes that echo the square UI, and the ticket mark punched into the
- * middle. Error correction H keeps it scannable with the mark on top.
- */
 export function BrandedQr({
   value,
   size = 160,

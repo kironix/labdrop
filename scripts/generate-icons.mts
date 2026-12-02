@@ -1,7 +1,3 @@
-/**
- * Renders the app icon set from lib/brand/mark.ts.
- * Run: node scripts/generate-icons.mts
- */
 import { writeFile } from "node:fs/promises"
 import path from "node:path"
 import sharp from "sharp"
@@ -12,13 +8,12 @@ const root = path.resolve(import.meta.dirname, "..")
 const out = (p: string) => path.join(root, p)
 
 const rounded = Buffer.from(appIconSvg({ rounded: true }))
-// Platforms that mask icons themselves (iOS, Android) get a square tile
+
 const square = Buffer.from(appIconSvg({ rounded: false }))
 
 const png = (svg: Buffer, size: number) =>
   sharp(svg, { density: 384 }).resize(size, size).png().toBuffer()
 
-/** ICO container holding PNG images (supported by every current browser) */
 function ico(images: { size: number; data: Buffer }[]) {
   const header = Buffer.alloc(6)
   header.writeUInt16LE(0, 0)

@@ -62,7 +62,6 @@ export function ClaimTicket({ code }: { code: string }) {
     setEndedBy((current) => current ?? why)
   }, [])
 
-  // Watch for the receiver opening it
   React.useEffect(() => {
     if (!ticket || ending) return
 
@@ -191,7 +190,7 @@ export function ClaimTicket({ code }: { code: string }) {
               className={cn("transition-opacity", ended && "opacity-35")}
             />
             {ended && (
-              <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-6 border-2 border-destructive bg-card px-3 py-1 font-display text-lg font-medium tracking-wide whitespace-nowrap text-destructive">
+              <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-6 border-2 border-destructive bg-card px-3 py-1 font-display text-lg font-medium whitespace-nowrap text-destructive">
                 {endingCopy[ending].stamp}
               </span>
             )}
@@ -199,7 +198,7 @@ export function ClaimTicket({ code }: { code: string }) {
 
           {!ended && (
             <div className="flex min-w-0 items-center gap-2">
-              <span className="min-w-0 truncate font-mono text-[13px] text-muted-foreground">
+              <span className="min-w-0 truncate font-mono text-caption text-muted-foreground">
                 {displayLink}
               </span>
               <Button
@@ -250,7 +249,6 @@ export function ClaimTicket({ code }: { code: string }) {
           </dl>
         </div>
 
-        {/* Perforation with punched notches */}
         <div aria-hidden="true" className="relative">
           <div className="perforation-x h-px w-full sm:hidden" />
           <div className="perforation hidden h-full w-px sm:block" />
@@ -280,7 +278,7 @@ export function ClaimTicket({ code }: { code: string }) {
               label={`QR code for ${displayLink}`}
             />
           </div>
-          <span className="text-[13px]">
+          <span className="text-caption">
             {ended ? "No longer valid" : "Scan to open"}
           </span>
         </div>

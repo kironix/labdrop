@@ -58,10 +58,6 @@ export async function readJson(request: Request) {
   }
 }
 
-/**
- * Best-effort client IP for rate limiting. Forwarded headers are only
- * trusted behind a known proxy (Vercel, or TRUST_PROXY=true).
- */
 export function getClientIp(source: Request | Headers) {
   const headers = source instanceof Headers ? source : source.headers
 

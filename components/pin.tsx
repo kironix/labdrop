@@ -5,11 +5,6 @@ import { OTPInput, REGEXP_ONLY_DIGITS, type SlotProps } from "input-otp"
 
 import { cn } from "@/lib/utils"
 
-/*
- * The PIN is always shown in split digit cells, 3 + 3, whether it is
- * printed on the ticket or typed in on the receiving device.
- */
-
 const cellSize = {
   sm: "h-9 w-7 text-[15px]",
   md: "h-12 w-10 text-xl",
@@ -104,7 +99,7 @@ function InputCell({ slot, size }: { slot?: SlotProps; size: PinSize }) {
       {slot?.char}
       {slot?.hasFakeCaret && (
         <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <span className="h-1/2 w-px animate-caret-blink bg-foreground" />
+          <span className="h-1/2 w-px bg-primary" />
         </span>
       )}
     </Cell>

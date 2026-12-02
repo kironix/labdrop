@@ -1,5 +1,5 @@
 {
-  "name": "tmp-app",
+  "name": "labdrop",
   "version": "0.0.1",
   "type": "module",
   "private": true,
@@ -13,8 +13,6 @@
     "icons": "node scripts/generate-icons.mts"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1181.0",
-    "@aws-sdk/s3-request-presigner": "^3.1181.0",
     "@base-ui/react": "^1.9.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource-variable/onest": "^5.3.1",
