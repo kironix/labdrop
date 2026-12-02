@@ -3,6 +3,7 @@ import type {
   TClaimResponse,
   TCreateDropResponse,
   TDropMeta,
+  TUploadTarget,
 } from "@/types"
 
 import type { CreateDropInput } from "@/lib/schema"
@@ -79,7 +80,7 @@ export const api = {
 
 /** PUT with progress, which fetch can't report */
 export function uploadWithProgress(
-  target: { url: string; method: string; headers: Record<string, string> },
+  target: TUploadTarget,
   file: File,
   onProgress: (loaded: number) => void
 ) {
@@ -96,6 +97,15 @@ export function uploadWithProgress(
         : reject(new RequestError(xhr.status, `Upload of ${file.name} failed`))
     xhr.onerror = () =>
       reject(new RequestError(0, `Upload of ${file.name} failed`))
-    xhr.send(file)
+    if (target.fields) {
+      const form = new FormData()
+      for (const [name, value] of Object.entries(target.fields)) {
+        form.append(name, value)
+      }
+      form.append("file", file)
+      xhr.send(form)
+    } else {
+      xhr.send(file)
+    }
   })
 }

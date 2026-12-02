@@ -31,6 +31,7 @@ export function createS3Driver(): StorageDriver {
 
   return {
     name: "s3",
+    maxFileBytes: Config.limits.maxDropBytes,
 
     async createUploadTarget(file) {
       const command = new PutObjectCommand({

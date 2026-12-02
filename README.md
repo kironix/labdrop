@@ -6,8 +6,8 @@ Move a file, note or code snippet from a shared lab PC to your own device with a
 
 - Next.js 16 (App Router, route handlers), React 19, Tailwind CSS 4, shadcn/ui (base-lyra)
 - MongoDB via Mongoose: drops, plus fixed-window rate limits (TTL indexes)
-- S3-compatible storage (Cloudflare R2, AWS S3, MinIO) with presigned upload and download URLs. Without a bucket, development stores files under `.data/uploads` behind HMAC-signed URLs
-- `shiki` for highlighting, `qrcode.react` for QR codes, `bcryptjs` for drop passwords
+- File storage, picked by env: Cloudinary (`raw` resources, `type: authenticated`, signed browser uploads, downloads streamed through the app so they keep their names), or S3-compatible storage with presigned URLs. With neither, development stores files under `.data/uploads` behind HMAC-signed URLs
+- `shiki` for highlighting, `qr-code-styling` for the branded QR, `bcryptjs` for drop passwords
 
 ## Run locally
 
@@ -46,9 +46,13 @@ styles/globals.css        palette and fonts
 
 Failed PIN lookups, wrong passwords and wrong destroy tokens share one limit: 10 per IP per 10 minutes. Creation is limited to 30 drops per IP per hour.
 
+## Brand
+
+The ticket mark lives in `lib/brand/mark.ts` and feeds the logo, the QR center and the app icons. After changing it, run `pnpm icons` to regenerate `app/icon.svg`, `app/favicon.ico`, `app/apple-icon.png` and `public/icon-*.png`.
+
 ## Deploy
 
-1. Set `MONGODB_URI`, `APP_SECRET`, `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL` and the `S3_*` variables. Production refuses to start storage without `S3_BUCKET`.
-2. Bucket CORS must allow `PUT` and `GET` from the site origin with the `Content-Type` header, since browsers upload straight to the bucket.
-3. Add a bucket lifecycle rule that deletes objects under `drops/` after 2 days. It catches anything cleanup misses.
+1. Set `MONGODB_URI`, `APP_SECRET`, `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL` and either the `CLOUDINARY_*` or the `S3_*` variables. Production refuses to store files without one of them.
+2. Cloudinary: free plans cap raw files at 10 MB (`CLOUDINARY_MAX_FILE_MB`). Downloads pass through the app, so they count toward function bandwidth.
+3. S3: bucket CORS must allow `PUT` and `GET` from the site origin with the `Content-Type` header, and add a lifecycle rule that deletes objects under `drops/` after 2 days.
 4. `vercel.json` runs the cleanup cron daily. Each new drop also purges a small batch in the background.

@@ -8,12 +8,19 @@ export type StoredFile = {
 }
 
 export interface StorageDriver {
-  readonly name: "s3" | "local"
+  readonly name: "s3" | "cloudinary" | "local"
+  /** Largest single file this backend accepts */
+  readonly maxFileBytes: number
   createUploadTarget(file: StoredFile): Promise<TUploadTarget>
   /** Size in bytes of the stored object, or null when it does not exist */
   getSize(key: string): Promise<number | null>
   createDownloadUrl(file: StoredFile): Promise<string>
   deleteMany(keys: string[]): Promise<void>
+  /**
+   * Streams a stored file. Only drivers whose downloads go through
+   * /api/storage implement it; S3 hands out presigned URLs instead.
+   */
+  read?(key: string): Promise<{ body: ReadableStream; size: number } | null>
 }
 
 /** Keys are unguessable and never contain the original file name */

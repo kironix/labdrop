@@ -10,7 +10,7 @@ const facts = [
   "Wrong codes are rate limited per network",
 ]
 
-export function Home() {
+export function Home({ maxFileBytes }: { maxFileBytes?: number }) {
   return (
     <div className="flex min-h-svh flex-col">
       <SiteHeader />
@@ -31,7 +31,7 @@ export function Home() {
                 burns.
               </p>
             </div>
-            <DropComposer />
+            <DropComposer maxFileBytes={maxFileBytes} />
           </div>
 
           <aside className="enter enter-delay-1 flex flex-col gap-8 lg:sticky lg:top-12 lg:pt-2">

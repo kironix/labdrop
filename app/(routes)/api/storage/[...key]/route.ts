@@ -1,5 +1,5 @@
-import { createReadStream, createWriteStream } from "node:fs"
-import { mkdir, rm, stat } from "node:fs/promises"
+import { createWriteStream } from "node:fs"
+import { mkdir, rm } from "node:fs/promises"
 import path from "node:path"
 import { Readable, Transform } from "node:stream"
 import { pipeline } from "node:stream/promises"
@@ -12,27 +12,27 @@ import {
   getStorage,
   STORAGE_KEY_PATTERN,
 } from "@/lib/storage"
-import { localPathFor, verifyLocalSignature } from "@/lib/storage/local"
+import { localPathFor } from "@/lib/storage/local"
+import { verifyStorageUrl, type StorageOperation } from "@/lib/storage/signing"
 
 /**
- * Local-disk stand-in for S3 presigned URLs, used only in development
- * when no bucket is configured. Every request carries an HMAC signature.
+ * Signed links into storage. PUT is the local-disk stand-in for presigned
+ * uploads (development only). GET streams a file for drivers that don't
+ * hand out direct links (local disk, Cloudinary), with its real name.
  */
 async function resolveKey(
   ctx: RouteContext<"/api/storage/[...key]">,
-  op: "put" | "get",
+  op: StorageOperation,
   request: NextRequest
 ) {
-  if (getStorage().name !== "local") throw new ApiError(404, "Not found")
-
   const key = (await ctx.params).key.join("/")
 
   if (!STORAGE_KEY_PATTERN.test(key)) throw new ApiError(404, "Not found")
-  if (!verifyLocalSignature(op, key, request.nextUrl.searchParams)) {
-    throw new ApiError(403, "This link has expired")
-  }
 
-  return key
+  const signed = verifyStorageUrl(op, key, request.nextUrl.searchParams)
+  if (!signed) throw new ApiError(403, "This link has expired")
+
+  return { key, signed }
 }
 
 export async function PUT(
@@ -40,7 +40,9 @@ export async function PUT(
   ctx: RouteContext<"/api/storage/[...key]">
 ) {
   try {
-    const key = await resolveKey(ctx, "put", request)
+    if (getStorage().name !== "local") throw new ApiError(404, "Not found")
+
+    const { key } = await resolveKey(ctx, "put", request)
     if (!request.body) throw new ApiError(400, "Empty upload")
 
     const file = localPathFor(key)
@@ -80,28 +82,23 @@ export async function GET(
   ctx: RouteContext<"/api/storage/[...key]">
 ) {
   try {
-    const key = await resolveKey(ctx, "get", request)
-    const file = localPathFor(key)
-    const info = await stat(file).catch(() => null)
+    const storage = getStorage()
+    if (!storage.read) throw new ApiError(404, "Not found")
 
-    if (!info) throw new ApiError(404, "This file is gone")
+    const { key, signed } = await resolveKey(ctx, "get", request)
+    const file = await storage.read(key)
 
-    const params = request.nextUrl.searchParams
-    const name = params.get("name") || "download"
-    const type = params.get("type") || "application/octet-stream"
+    if (!file) throw new ApiError(404, "This file is gone")
 
-    return new Response(
-      Readable.toWeb(createReadStream(file)) as ReadableStream,
-      {
-        headers: {
-          "Content-Type": type,
-          "Content-Length": String(info.size),
-          "Content-Disposition": contentDisposition(name),
-          "Cache-Control": "no-store",
-          "X-Content-Type-Options": "nosniff",
-        },
-      }
-    )
+    const headers = new Headers({
+      "Content-Type": signed.type || "application/octet-stream",
+      "Content-Disposition": contentDisposition(signed.name || "download"),
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+    })
+    if (file.size >= 0) headers.set("Content-Length", String(file.size))
+
+    return new Response(file.body, { headers })
   } catch (error) {
     return errorResponse(error)
   }

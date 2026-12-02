@@ -1,54 +1,19 @@
 import "server-only"
 
-import { createHmac, timingSafeEqual } from "node:crypto"
+import { createReadStream } from "node:fs"
 import { rm, stat } from "node:fs/promises"
 import path from "node:path"
+import { Readable } from "node:stream"
 import { Config } from "@/config"
 
-import { env } from "@/lib/env"
-
+import { proxiedDownloadUrl, signedStorageUrl } from "./signing"
 import { STORAGE_KEY_PATTERN, type StorageDriver } from "./types"
 
 /**
  * Development driver: files live on local disk and the app signs its own
- * short-lived upload and download URLs. Used when no S3 bucket is configured.
+ * short-lived upload and download URLs. Used when no cloud storage is configured.
  */
 export const LOCAL_STORAGE_ROOT = path.join(process.cwd(), ".data", "uploads")
-
-export type LocalOperation = "put" | "get"
-
-function sign(op: LocalOperation, key: string, exp: number) {
-  return createHmac("sha256", env.appSecret)
-    .update(`${op}\n${key}\n${exp}`)
-    .digest("base64url")
-}
-
-function signedUrl(op: LocalOperation, key: string, ttlSeconds: number) {
-  const exp = Math.floor(Date.now() / 1000) + ttlSeconds
-  const params = new URLSearchParams({
-    op,
-    exp: String(exp),
-    sig: sign(op, key, exp),
-  })
-  return `/api/storage/${key}?${params}`
-}
-
-export function verifyLocalSignature(
-  op: LocalOperation,
-  key: string,
-  searchParams: URLSearchParams
-) {
-  const exp = Number(searchParams.get("exp"))
-  const sig = searchParams.get("sig") ?? ""
-
-  if (searchParams.get("op") !== op) return false
-  if (!Number.isFinite(exp) || exp < Date.now() / 1000) return false
-
-  const expected = Buffer.from(sign(op, key, exp))
-  const given = Buffer.from(sig)
-
-  return expected.length === given.length && timingSafeEqual(expected, given)
-}
 
 export function localPathFor(key: string) {
   if (!STORAGE_KEY_PATTERN.test(key)) {
@@ -60,10 +25,11 @@ export function localPathFor(key: string) {
 export function createLocalDriver(): StorageDriver {
   return {
     name: "local",
+    maxFileBytes: Config.limits.maxDropBytes,
 
     async createUploadTarget(file) {
       return {
-        url: signedUrl("put", file.key, Config.uploadUrlTtlSeconds),
+        url: signedStorageUrl("put", file.key, Config.uploadUrlTtlSeconds),
         method: "PUT",
         headers: { "Content-Type": file.contentType },
       }
@@ -78,12 +44,23 @@ export function createLocalDriver(): StorageDriver {
     },
 
     async createDownloadUrl(file) {
-      const url = signedUrl("get", file.key, Config.downloadUrlTtlSeconds)
-      const params = new URLSearchParams({
-        name: file.name,
-        type: file.contentType,
-      })
-      return `${url}&${params}`
+      return proxiedDownloadUrl(
+        file.key,
+        file.name,
+        file.contentType,
+        Config.downloadUrlTtlSeconds
+      )
+    },
+
+    async read(key) {
+      const file = localPathFor(key)
+      const info = await stat(file).catch(() => null)
+      if (!info) return null
+
+      return {
+        body: Readable.toWeb(createReadStream(file)) as ReadableStream,
+        size: info.size,
+      }
     },
 
     async deleteMany(keys) {

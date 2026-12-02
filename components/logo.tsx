@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { Config } from "@/config"
 
+import { MARK_PATH, MARK_VIEWBOX } from "@/lib/brand/mark"
 import { cn } from "@/lib/utils"
 
 /** Wordmark with a small claim-ticket glyph */
@@ -14,14 +15,11 @@ export function Logo({ className }: { className?: string }) {
       )}
     >
       <svg
-        viewBox="0 0 20 14"
-        className="h-3.5 w-5 text-primary"
+        viewBox={MARK_VIEWBOX}
+        className="h-[15px] w-[22px] text-primary"
         aria-hidden="true"
       >
-        <path
-          fill="currentColor"
-          d="M0 0h20v5a2 2 0 0 0 0 4v5H0V9a2 2 0 0 0 0-4V0Zm13 2v1h1V2h-1Zm0 3v1h1V5h-1Zm0 3v1h1V8h-1Zm0 3v1h1v-1h-1Z"
-        />
+        <path fill="currentColor" fillRule="evenodd" d={MARK_PATH} />
       </svg>
       <span className="text-[17px] leading-none font-semibold tracking-tight">
         {Config.title}

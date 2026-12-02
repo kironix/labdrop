@@ -23,8 +23,13 @@ export type TDropMeta = {
 
 export type TUploadTarget = {
   url: string
-  method: "PUT"
+  method: "PUT" | "POST"
   headers: Record<string, string>
+  /**
+   * When set, send multipart form data: these fields plus the file under
+   * "file". Otherwise the raw file is the request body.
+   */
+  fields?: Record<string, string>
 }
 
 export type TCreateDropResponse = {

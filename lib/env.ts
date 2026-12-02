@@ -30,6 +30,26 @@ export const env = {
   get trustProxy() {
     return optional("TRUST_PROXY") === "true" || Boolean(process.env.VERCEL)
   },
+  cloudinary: {
+    get cloudName() {
+      return optional("CLOUDINARY_CLOUD_NAME")
+    },
+    get apiKey() {
+      return optional("CLOUDINARY_API_KEY")
+    },
+    get apiSecret() {
+      return optional("CLOUDINARY_API_SECRET")
+    },
+    /** Folder all drops go under, so they stay apart from other projects */
+    get folder() {
+      return optional("CLOUDINARY_FOLDER") ?? "labdrop"
+    },
+    /** Raw file limit of the plan. Free plans cap raw uploads at 10 MB. */
+    get maxFileBytes() {
+      const mb = Number(optional("CLOUDINARY_MAX_FILE_MB") ?? 10)
+      return (Number.isFinite(mb) && mb > 0 ? mb : 10) * 1024 * 1024
+    },
+  },
   s3: {
     get bucket() {
       return optional("S3_BUCKET")

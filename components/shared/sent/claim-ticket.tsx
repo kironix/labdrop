@@ -5,7 +5,6 @@ import Link from "next/link"
 import type { TSenderTicket } from "@/types"
 import { formatPin, formatTimeLeft } from "@/utils"
 import { CheckIcon, CopyIcon, LockIcon } from "lucide-react"
-import { QRCodeSVG } from "qrcode.react"
 import { toast } from "sonner"
 
 import { api, RequestError } from "@/lib/api-client"
@@ -14,6 +13,7 @@ import { cn } from "@/lib/utils"
 import { useCopy } from "@/hooks/use-copy"
 import { useNow } from "@/hooks/use-now"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { BrandedQr } from "@/components/branded-qr"
 import { PinDisplay } from "@/components/pin"
 
 const POLL_MS = 4000
@@ -270,17 +270,14 @@ export function ClaimTicket({ code }: { code: string }) {
         >
           <div
             className={cn(
-              "bg-white p-2.5 transition-opacity",
+              "bg-white p-3 transition-opacity",
               ended && "opacity-20 grayscale"
             )}
           >
-            <QRCodeSVG
-              value={link || `/r/${code}`}
-              size={144}
-              level="M"
-              bgColor="#ffffff"
-              fgColor="#1a1a1a"
-              title={`QR code for ${displayLink}`}
+            <BrandedQr
+              value={link}
+              size={152}
+              label={`QR code for ${displayLink}`}
             />
           </div>
           <span className="text-[13px]">

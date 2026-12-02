@@ -82,7 +82,14 @@ function FieldLabel({
   )
 }
 
-export function DropComposer({ className }: { className?: string }) {
+export function DropComposer({
+  className,
+  maxFileBytes = Config.limits.maxDropBytes,
+}: {
+  className?: string
+  /** Per-file limit of the storage backend */
+  maxFileBytes?: number
+}) {
   const router = useRouter()
   const inputRef = React.useRef<HTMLInputElement>(null)
 
@@ -99,6 +106,8 @@ export function DropComposer({ className }: { className?: string }) {
 
   const totalSize = files.reduce((sum, f) => sum + f.size, 0)
   const overSize = totalSize > Config.limits.maxDropBytes
+  const perFileCap = maxFileBytes < Config.limits.maxDropBytes
+  const tooBigFile = files.find((f) => f.size > maxFileBytes)
   const busy = phase.kind !== "idle"
 
   function addFiles(list: FileList | null) {
@@ -137,6 +146,8 @@ export function DropComposer({ className }: { className?: string }) {
     if (mode === "file") {
       if (files.length === 0) return "Add a file first"
       if (files.some((f) => f.size === 0)) return "Empty files can't be sent"
+      if (tooBigFile)
+        return `${tooBigFile.name} is over ${formatBytes(maxFileBytes)}, the limit for one file`
       if (overSize)
         return `Files add up to more than ${formatBytes(Config.limits.maxDropBytes)}`
     } else if (!text.trim()) {
@@ -261,7 +272,9 @@ export function DropComposer({ className }: { className?: string }) {
         />
         <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
           {mode === "file"
-            ? `Up to ${formatBytes(Config.limits.maxDropBytes)}`
+            ? perFileCap
+              ? `${formatBytes(maxFileBytes)} a file, ${formatBytes(Config.limits.maxDropBytes)} total`
+              : `Up to ${formatBytes(Config.limits.maxDropBytes)}`
             : `${text.length.toLocaleString("en-US")} chars`}
         </span>
       </div>
@@ -339,7 +352,14 @@ export function DropComposer({ className }: { className?: string }) {
                     <span className="min-w-0 flex-1 truncate text-sm">
                       {file.name}
                     </span>
-                    <span className="font-mono text-xs text-muted-foreground">
+                    <span
+                      className={cn(
+                        "font-mono text-xs",
+                        file.size > maxFileBytes
+                          ? "text-destructive"
+                          : "text-muted-foreground"
+                      )}
+                    >
                       {formatBytes(file.size)}
                     </span>
                     <Button

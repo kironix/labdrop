@@ -99,6 +99,17 @@ export async function createDrop(
     ? await bcrypt.hash(input.password, BCRYPT_ROUNDS)
     : null
 
+  if (input.type === "file") {
+    const { maxFileBytes } = getStorage()
+    const tooBig = input.files.find((f) => f.size > maxFileBytes)
+    if (tooBig) {
+      throw new ApiError(
+        413,
+        `${tooBig.name} is over ${Math.floor(maxFileBytes / 1024 / 1024)} MB, the limit for one file`
+      )
+    }
+  }
+
   const dropId = randomUUID()
   const files: StoredFile[] =
     input.type === "file"

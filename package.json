@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "icons": "node scripts/generate-icons.mts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1181.0",
@@ -20,6 +21,7 @@
     "@fontsource-variable/unbounded": "^5.3.0",
     "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",
+    "cloudinary": "^2.11.0",
     "clsx": "^2.1.1",
     "cn": "^0.5.2",
     "input-otp": "^1.5.0",
@@ -27,7 +29,7 @@
     "mongoose": "^9.13.1",
     "next": "16.4.6",
     "next-themes": "^0.4.6",
-    "qrcode.react": "^4.2.0",
+    "qr-code-styling": "^1.9.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
@@ -48,6 +50,7 @@
     "eslint-config-next": "16.4.6",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3"
   }
