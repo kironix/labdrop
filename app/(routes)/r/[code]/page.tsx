@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
-import { headers } from "next/headers"
+import type { TDropMeta } from "@/types"
 
-import { ApiError, getClientIp } from "@/lib/api-response"
-import { getDropMeta } from "@/lib/drop-service"
+import { serverApi, ServerApiError } from "@/lib/server-api"
 import { PageShell } from "@/components/page-shell"
 import { DropGone } from "@/components/shared/receive/drop-gone"
 import { ReceiveView } from "@/components/shared/receive/receive-view"
@@ -24,14 +23,18 @@ export default async function ReceivePage({ params }: PageProps<"/r/[code]">) {
     )
   }
 
-  let meta: Awaited<ReturnType<typeof getDropMeta>> = null
+  let meta: TDropMeta | null = null
   let limited = false
 
   try {
-    meta = await getDropMeta(code, getClientIp(await headers()))
+    meta = await serverApi<TDropMeta>(`/drops/${code}`, {
+      cache: "no-store",
+      forwardClient: true,
+    })
   } catch (error) {
-    if (!(error instanceof ApiError && error.status === 429)) throw error
-    limited = true
+    if (!(error instanceof ServerApiError)) throw error
+    if (error.status === 429) limited = true
+    else if (error.status !== 404) throw error
   }
 
   const content = limited ? (

@@ -46,12 +46,7 @@ export const Config = {
     { value: "24h", label: "24 hours", ms: 24 * 60 * MINUTE },
   ],
   downloadOptions: [1, 5, 10] as const,
-  rateLimit: {
-    failedAttempts: { limit: 10, windowMs: 10 * MINUTE },
-    creates: { limit: 30, windowMs: 60 * MINUTE },
-  },
   downloadUrlTtlSeconds: 5 * 60,
-  uploadUrlTtlSeconds: 15 * 60,
 } as const
 
 export type ExpiryValue = (typeof Config.expiryOptions)[number]["value"]

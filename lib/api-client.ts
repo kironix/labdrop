@@ -1,5 +1,6 @@
 import type {
   TApiError,
+  TApiResponse,
   TClaimResponse,
   TCreateDropResponse,
   TDropMeta,
@@ -28,16 +29,14 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 
   if (res.status === 204) return undefined as T
 
-  const body = (await res.json().catch(() => null)) as T | TApiError | null
+  const body = (await res.json().catch(() => null)) as
+    TApiResponse<T> | TApiError | null
 
-  if (!res.ok) {
-    throw new RequestError(
-      res.status,
-      (body as TApiError | null)?.message ?? "Something went wrong"
-    )
+  if (!res.ok || !body?.success) {
+    throw new RequestError(res.status, body?.message ?? "Something went wrong")
   }
 
-  return body as T
+  return body.data
 }
 
 const jsonHeaders = { "Content-Type": "application/json" }
