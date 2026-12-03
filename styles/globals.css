@@ -330,6 +330,7 @@
     background-image: linear-gradient(
       to bottom,
       var(--hero-glow),
+      var(--hero-glow) 3.5rem,
       var(--backdrop-fade) 45%,
       var(--background)
     );
