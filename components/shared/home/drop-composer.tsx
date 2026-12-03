@@ -461,22 +461,15 @@ export function DropComposer({
       </div>
 
       <div className="flex flex-col-reverse gap-3 border-t px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p
-          role={error ? "alert" : undefined}
-          className={cn(
-            "text-caption",
-            error ? "text-destructive" : "text-muted-foreground"
-          )}
-        >
-          {error ??
-            (maxDownloads === 1
-              ? "Deleted after the first open"
-              : `Deleted after ${maxDownloads} opens or when time runs out`)}
-        </p>
+        {error && (
+          <p role="alert" className="text-caption text-destructive">
+            {error}
+          </p>
+        )}
         <Button
           type="submit"
           disabled={busy}
-          className="relative h-11 overflow-hidden px-5 text-sm disabled:opacity-100 sm:min-w-40"
+          className="relative h-11 overflow-hidden px-5 text-sm disabled:opacity-100 sm:ml-auto sm:min-w-40"
         >
           {phase.kind === "uploading" && (
             <span
