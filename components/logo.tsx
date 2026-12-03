@@ -9,7 +9,7 @@ export function Logo({ className }: { className?: string }) {
     <Link
       href="/"
       className={cn(
-        "inline-flex items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+        "inline-flex items-center gap-2 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
         className
       )}
     >

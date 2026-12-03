@@ -61,7 +61,7 @@ export function Segmented<T extends string | number>({
             onClick={() => onChange(option.value)}
             onKeyDown={(e) => onKeyDown(e, index)}
             className={cn(
-              "relative h-8 px-1 text-caption whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50 min-[360px]:px-2 sm:px-3",
+              "relative h-10 px-1 text-caption whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50 min-[360px]:px-2 sm:h-8 sm:px-3",
               checked
                 ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground"

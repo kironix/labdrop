@@ -166,7 +166,12 @@
   }
 
   ::selection {
-    background: oklch(0.4092 0.1643 5.63 / 22%);
+    background: color-mix(in oklch, var(--primary) 22%, transparent);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--primary);
   }
 
   html,
