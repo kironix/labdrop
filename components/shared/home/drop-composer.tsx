@@ -258,7 +258,7 @@ export function DropComposer({
       className={cn("border bg-card", className)}
       aria-busy={busy}
     >
-      <div className="flex items-center justify-between gap-4 border-b px-5 py-3 sm:px-6">
+      <div className="flex items-center justify-between gap-4 border-b px-4 py-3 sm:px-6">
         <Segmented
           label="What to send"
           value={mode}
@@ -267,6 +267,7 @@ export function DropComposer({
             setError(null)
           }}
           options={modeOptions}
+          className="auto-cols-auto"
         />
         <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
           {mode === "file"
@@ -277,7 +278,7 @@ export function DropComposer({
         </span>
       </div>
 
-      <div className="flex flex-col gap-6 p-5 sm:p-6">
+      <div className="flex flex-col gap-6 p-4 sm:p-6">
         {mode === "file" ? (
           <div className="flex flex-col gap-3">
             <div
@@ -302,7 +303,7 @@ export function DropComposer({
                 addFiles(e.dataTransfer.files)
               }}
               className={cn(
-                "flex min-h-40 flex-col items-center justify-center gap-3 border border-dashed px-6 py-10 text-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+                "flex min-h-40 flex-col items-center justify-center gap-3 border border-dashed px-4 py-10 text-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                 dragging
                   ? "border-primary bg-primary/5"
                   : "border-input hover:bg-muted/60"
@@ -395,7 +396,7 @@ export function DropComposer({
               maxLength={Config.limits.maxTextLength}
               className="min-h-56 resize-y px-3 py-2.5 font-mono text-caption leading-5 md:text-caption"
             />
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <span className="text-caption text-muted-foreground">
                 Highlight as
               </span>
@@ -404,7 +405,7 @@ export function DropComposer({
                 value={language}
                 onValueChange={(v) => v && setLanguage(v as LanguageValue)}
               >
-                <SelectTrigger className="h-8 min-w-36 text-caption">
+                <SelectTrigger className="h-8 max-w-full min-w-36 text-caption">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -459,7 +460,7 @@ export function DropComposer({
         </div>
       </div>
 
-      <div className="flex flex-col-reverse gap-3 border-t px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div className="flex flex-col-reverse gap-3 border-t px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p
           role={error ? "alert" : undefined}
           className={cn(

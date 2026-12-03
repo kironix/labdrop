@@ -122,9 +122,9 @@ export function ReceiveView({ meta }: { meta: TDropMeta }) {
       </div>
 
       <form onSubmit={claim} className="border bg-card">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b px-5 py-4 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b px-4 py-4 sm:px-6">
           <PinDisplay code={meta.code} size="sm" />
-          <dl className="flex gap-5 font-mono text-xs text-muted-foreground">
+          <dl className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs whitespace-nowrap text-muted-foreground">
             <div className="flex gap-1.5">
               <dt>Burns in</dt>
               <dd className="text-foreground">
@@ -139,7 +139,7 @@ export function ReceiveView({ meta }: { meta: TDropMeta }) {
         </div>
 
         {meta.type === "text" ? (
-          <div className="flex h-14 items-center gap-3 px-5 sm:px-6">
+          <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
             <FileTextIcon
               className="size-4 text-muted-foreground"
               strokeWidth={1.5}
@@ -155,7 +155,7 @@ export function ReceiveView({ meta }: { meta: TDropMeta }) {
             {meta.files.map((file, i) => (
               <li
                 key={`${file.name}-${i}`}
-                className="flex h-12 items-center gap-3 px-5 sm:px-6"
+                className="flex h-12 items-center gap-3 px-4 sm:px-6"
               >
                 <FileIcon
                   className="size-4 shrink-0 text-muted-foreground"
@@ -172,7 +172,7 @@ export function ReceiveView({ meta }: { meta: TDropMeta }) {
           </ul>
         )}
 
-        <div className="flex flex-col gap-4 border-t px-5 py-5 sm:px-6">
+        <div className="flex flex-col gap-4 border-t px-4 py-5 sm:px-6">
           {meta.passwordProtected && (
             <div className="flex flex-col gap-2">
               <label
@@ -216,7 +216,7 @@ export function ReceiveView({ meta }: { meta: TDropMeta }) {
             <Button
               type="submit"
               disabled={pending}
-              className="h-11 px-5 text-sm sm:min-w-44"
+              className="h-11 px-4 text-sm sm:min-w-44"
             >
               {pending ? "Opening" : actionLabel}
             </Button>
@@ -277,11 +277,11 @@ function ClaimedView({
               {copied ? "Copied" : "Copy"}
             </Button>
           </div>
-          <div className="code-block max-h-[60vh] overflow-auto px-5 py-4 sm:px-6">
+          <div className="code-block max-h-[60vh] overflow-x-hidden overflow-y-auto px-4 py-4 sm:px-6">
             {result.html ? (
               <div dangerouslySetInnerHTML={{ __html: result.html }} />
             ) : (
-              <pre className="font-mono text-caption leading-5 break-words whitespace-pre-wrap">
+              <pre className="font-mono text-caption leading-5 [overflow-wrap:anywhere] whitespace-break-spaces">
                 {result.text}
               </pre>
             )}
@@ -319,7 +319,7 @@ function ClaimedView({
               </li>
             ))}
           </ul>
-          <p className="border-t px-5 py-3 text-caption text-muted-foreground sm:px-6">
+          <p className="border-t px-4 py-3 text-caption text-muted-foreground sm:px-6">
             Download didn&apos;t start? Use Save. These links stop working in{" "}
             {Math.round(Config.downloadUrlTtlSeconds / 60)} minutes.
           </p>

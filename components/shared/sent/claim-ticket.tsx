@@ -172,7 +172,7 @@ export function ClaimTicket({ code }: { code: string }) {
           ended && "opacity-90"
         )}
       >
-        <div className="flex min-w-0 flex-col gap-6 p-6 sm:p-8">
+        <div className="flex min-w-0 flex-col gap-6 p-5 sm:p-8">
           <div className="flex items-center justify-between gap-4 font-mono text-xs text-muted-foreground">
             <span className="truncate">{ticket.label}</span>
             <span className="shrink-0">
@@ -183,7 +183,7 @@ export function ClaimTicket({ code }: { code: string }) {
             </span>
           </div>
 
-          <div className="relative self-start">
+          <div className="relative w-full max-w-[392px]">
             <PinDisplay
               code={code}
               size="lg"
@@ -216,16 +216,16 @@ export function ClaimTicket({ code }: { code: string }) {
             </div>
           )}
 
-          <dl className="grid grid-cols-3 gap-4 border-t pt-5">
+          <dl className="grid grid-cols-3 gap-x-3 gap-y-4 border-t pt-5 sm:gap-x-4">
             <div className="flex flex-col gap-1">
               <dt className="text-xs text-muted-foreground">Burns in</dt>
-              <dd className="font-mono text-sm">
+              <dd className="font-mono text-sm whitespace-nowrap">
                 {ended || msLeft === null ? "—" : formatTimeLeft(msLeft)}
               </dd>
             </div>
             <div className="flex flex-col gap-1">
               <dt className="text-xs text-muted-foreground">Opened</dt>
-              <dd className="font-mono text-sm">
+              <dd className="font-mono text-sm whitespace-nowrap">
                 {ending === "opened" ? ticket.maxDownloads : opens} of{" "}
                 {ticket.maxDownloads}
               </dd>
@@ -260,7 +260,7 @@ export function ClaimTicket({ code }: { code: string }) {
 
         <div
           className={cn(
-            "flex flex-col items-center justify-center gap-3 p-6 transition-colors duration-300 sm:p-8",
+            "flex flex-col items-center justify-center gap-3 p-5 transition-colors duration-300 sm:p-8",
             ended
               ? "bg-muted text-muted-foreground"
               : "bg-[var(--stub)] text-[var(--stub-foreground)]"

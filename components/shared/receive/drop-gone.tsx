@@ -13,7 +13,7 @@ export function DropGone({
     <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-4">
         {code && (
-          <div className="relative self-start opacity-35">
+          <div className="relative w-full max-w-[272px] opacity-35">
             <PinDisplay code={code} size="md" />
           </div>
         )}
@@ -27,7 +27,7 @@ export function DropGone({
 
       <section
         aria-labelledby="retry-heading"
-        className="flex max-w-sm flex-col gap-4 border bg-card p-5 sm:p-6"
+        className="flex max-w-sm flex-col gap-4 border bg-card p-4 sm:p-6"
       >
         <h2 id="retry-heading" className="text-base font-medium">
           Try another code

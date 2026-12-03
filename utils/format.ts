@@ -25,7 +25,7 @@ export function formatTimeLeft(ms: number) {
   const minutes = Math.floor((totalSeconds % 3600) / 60)
   const seconds = totalSeconds % 60
 
-  if (hours > 0) return `${hours} h ${minutes} min`
+  if (hours > 0) return `${hours}h ${minutes}m`
 
   return `${minutes}:${String(seconds).padStart(2, "0")}`
 }

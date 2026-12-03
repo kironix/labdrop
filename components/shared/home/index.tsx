@@ -19,7 +19,7 @@ export function Home({ maxFileBytes }: { maxFileBytes?: number }) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-6xl flex-1 px-6 pt-12 pb-20 outline-none lg:pt-20"
+        className="mx-auto w-full max-w-6xl flex-1 px-4 pt-12 pb-20 outline-none sm:px-6 lg:pt-20"
       >
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16">
           <div className="enter flex min-w-0 flex-col gap-10">
@@ -39,7 +39,7 @@ export function Home({ maxFileBytes }: { maxFileBytes?: number }) {
           <aside className="enter enter-delay-1 flex flex-col gap-8 lg:sticky lg:top-12 lg:pt-2">
             <section
               aria-labelledby="receive-heading"
-              className="flex flex-col gap-4 border bg-card p-5 sm:p-6"
+              className="flex flex-col gap-4 border bg-card p-4 sm:p-6"
             >
               <div className="flex flex-col gap-1">
                 <h2 id="receive-heading" className="text-base font-medium">

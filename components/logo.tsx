@@ -15,12 +15,12 @@ export function Logo({ className }: { className?: string }) {
     >
       <svg
         viewBox={MARK_VIEWBOX}
-        className="h-[15px] w-[22px] text-primary"
+        className="size-5 text-primary"
         aria-hidden="true"
       >
         <path fill="currentColor" fillRule="evenodd" d={MARK_PATH} />
       </svg>
-      <span className="text-[17px] leading-none font-semibold tracking-tight">
+      <span className="text-[17px] leading-none font-semibold tracking-tight max-[359px]:sr-only">
         {Config.title}
       </span>
     </Link>

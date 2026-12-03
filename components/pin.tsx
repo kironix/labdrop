@@ -5,13 +5,13 @@ import { OTPInput, REGEXP_ONLY_DIGITS, type SlotProps } from "input-otp"
 
 import { cn } from "@/lib/utils"
 
-const cellSize = {
-  sm: "h-9 w-7 text-[15px]",
-  md: "h-12 w-10 text-xl",
-  lg: "h-12 w-8 text-2xl min-[440px]:h-16 min-[440px]:w-12 min-[440px]:text-[28px] sm:h-[72px] sm:w-14 sm:text-[32px]",
+const sizes = {
+  sm: { root: "max-w-[208px]", cell: "aspect-[7/9] text-[min(15px,7.2cqi)]" },
+  md: { root: "max-w-[272px]", cell: "aspect-[5/6] text-[min(20px,7.4cqi)]" },
+  lg: { root: "max-w-[392px]", cell: "aspect-[7/9] text-[min(32px,8.2cqi)]" },
 } as const
 
-type PinSize = keyof typeof cellSize
+type PinSize = keyof typeof sizes
 
 function Cell({
   size,
@@ -25,8 +25,8 @@ function Cell({
   return (
     <span
       className={cn(
-        "flex items-center justify-center border bg-card font-display font-medium tabular-nums",
-        cellSize[size],
+        "flex min-w-0 flex-1 items-center justify-center border bg-card font-display font-medium tabular-nums",
+        sizes[size].cell,
         className
       )}
     >
@@ -42,24 +42,15 @@ function Groups({
   size: PinSize
   render: (index: number) => React.ReactNode
 }) {
-  const gap = size === "lg" ? "gap-1 min-[440px]:gap-1.5 sm:gap-2" : "gap-1"
-
   return (
-    <span
-      className={cn(
-        "flex items-center",
-        size === "sm"
-          ? "gap-2"
-          : size === "lg"
-            ? "gap-2 min-[440px]:gap-3 sm:gap-4"
-            : "gap-3 sm:gap-4"
-      )}
-    >
-      {[0, 3].map((start) => (
-        <span key={start} className={cn("flex", gap)}>
-          {[0, 1, 2].map((i) => render(start + i))}
-        </span>
-      ))}
+    <span className={cn("@container block w-full", sizes[size].root)}>
+      <span className="flex items-center gap-[4cqi]">
+        {[0, 3].map((start) => (
+          <span key={start} className="flex min-w-0 flex-1 gap-[1.6cqi]">
+            {[0, 1, 2].map((i) => render(start + i))}
+          </span>
+        ))}
+      </span>
     </span>
   )
 }
@@ -75,7 +66,7 @@ export function PinDisplay({
 }) {
   return (
     <span
-      className={cn("inline-flex", className)}
+      className={cn("flex w-full", sizes[size].root, className)}
       aria-label={`Code ${code.split("").join(" ")}`}
       role="img"
     >
@@ -142,7 +133,7 @@ export function PinInput({
       autoFocus={autoFocus}
       disabled={disabled}
       aria-invalid={invalid || undefined}
-      containerClassName="flex items-center has-disabled:opacity-50"
+      containerClassName="flex w-full items-center has-disabled:opacity-50"
       render={({ slots }) => (
         <Groups
           size={size}
