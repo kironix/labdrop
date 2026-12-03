@@ -1,6 +1,7 @@
 import Link from "next/link"
 
 import { Backdrop } from "@/components/backdrop"
+import { RevealGroup, RevealItem } from "@/components/motion"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 
@@ -41,11 +42,11 @@ export function Home({ maxFileBytes }: { maxFileBytes?: number }) {
             </p>
           </div>
           <DropComposer maxFileBytes={maxFileBytes} />
-          <ul className="flex flex-col gap-2 text-caption leading-5 text-muted-foreground sm:flex-row sm:gap-6">
+          <RevealGroup className="flex flex-col gap-2 text-caption leading-5 text-muted-foreground sm:flex-row sm:gap-6">
             {facts.map((fact) => (
-              <li key={fact}>{fact}</li>
+              <RevealItem key={fact}>{fact}</RevealItem>
             ))}
-          </ul>
+          </RevealGroup>
         </div>
       </main>
       <SiteFooter />

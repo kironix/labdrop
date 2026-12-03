@@ -146,6 +146,7 @@
 
   html {
     @apply font-sans;
+    scroll-padding-top: 4.5rem;
     font-variant-numeric: tabular-nums;
   }
 
@@ -166,6 +167,42 @@
 
   ::selection {
     background: oklch(0.4092 0.1643 5.63 / 22%);
+  }
+
+  html,
+  body {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+  }
+
+  ::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-background);
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-primary);
+    border-radius: 10px;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 
@@ -225,8 +262,22 @@
     }
   }
 
+  .skeleton {
+    animation: skeleton-breathe 1.6s var(--ease-out) infinite alternate;
+  }
+
+  @keyframes skeleton-breathe {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.55;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .enter {
+    .enter,
+    .skeleton {
       animation: none;
     }
   }

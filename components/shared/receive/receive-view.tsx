@@ -13,6 +13,7 @@ import {
   FileTextIcon,
   LockIcon,
 } from "lucide-react"
+import { AnimatePresence, motion } from "motion/react"
 
 import { api, RequestError } from "@/lib/api-client"
 import { LANGUAGES } from "@/lib/schema"
@@ -21,6 +22,8 @@ import { useCopy } from "@/hooks/use-copy"
 import { useNow } from "@/hooks/use-now"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Skeleton } from "@/components/ui/skeleton"
+import { IconSwap, RevealGroup, RevealItem, Swap } from "@/components/motion"
 import { PinDisplay } from "@/components/pin"
 
 import { DropGone } from "./drop-gone"
@@ -91,10 +94,52 @@ export function ReceiveView({ meta }: { meta: TDropMeta }) {
     }
   }
 
-  if ((gone || timedOut) && !result) return <DropGone code={meta.code} />
+  const stage = result ? "claimed" : gone || timedOut ? "gone" : "locked"
 
-  if (result) return <ClaimedView meta={meta} result={result} />
+  return (
+    <Swap id={stage}>
+      {stage === "claimed" && result ? (
+        <ClaimedView meta={meta} result={result} />
+      ) : stage === "gone" ? (
+        <DropGone code={meta.code} />
+      ) : (
+        <LockedView
+          meta={meta}
+          msLeft={msLeft}
+          isLastOpen={isLastOpen}
+          password={password}
+          setPassword={setPassword}
+          error={error}
+          pending={pending}
+          passwordRef={passwordRef}
+          onSubmit={claim}
+        />
+      )}
+    </Swap>
+  )
+}
 
+function LockedView({
+  meta,
+  msLeft,
+  isLastOpen,
+  password,
+  setPassword,
+  error,
+  pending,
+  passwordRef,
+  onSubmit,
+}: {
+  meta: TDropMeta
+  msLeft: number | null
+  isLastOpen: boolean
+  password: string
+  setPassword: (value: string) => void
+  error: string | null
+  pending: boolean
+  passwordRef: React.RefObject<HTMLInputElement | null>
+  onSubmit: (event: React.FormEvent) => void
+}) {
   const actionLabel =
     meta.type === "text"
       ? isCode(meta.language)
@@ -121,14 +166,18 @@ export function ReceiveView({ meta }: { meta: TDropMeta }) {
         </p>
       </div>
 
-      <form onSubmit={claim} className="border bg-card">
+      <form onSubmit={onSubmit} className="border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b px-4 py-4 sm:px-6">
           <PinDisplay code={meta.code} size="sm" />
           <dl className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs whitespace-nowrap text-muted-foreground">
             <div className="flex gap-1.5">
               <dt>Burns in</dt>
               <dd className="text-foreground">
-                {msLeft === null ? "—" : formatTimeLeft(msLeft)}
+                {msLeft === null ? (
+                  <Skeleton className="inline-block h-3.5 w-14 align-middle" />
+                ) : (
+                  formatTimeLeft(msLeft)
+                )}
               </dd>
             </div>
             <div className="flex gap-1.5">
@@ -201,18 +250,25 @@ export function ReceiveView({ meta }: { meta: TDropMeta }) {
           )}
 
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p
-              role={error ? "alert" : undefined}
-              className={cn(
-                "text-caption",
-                error ? "text-destructive" : "text-muted-foreground"
-              )}
-            >
-              {error ??
-                (meta.type === "file"
-                  ? `${formatBytes(meta.totalSize)} in total`
-                  : "Opening counts as one open")}
-            </p>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.p
+                key={error ?? "hint"}
+                role={error ? "alert" : undefined}
+                initial={{ opacity: 0, x: error ? -4 : 0 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                className={cn(
+                  "text-caption",
+                  error ? "text-destructive" : "text-muted-foreground"
+                )}
+              >
+                {error ??
+                  (meta.type === "file"
+                    ? `${formatBytes(meta.totalSize)} in total`
+                    : "Opening counts as one open")}
+              </motion.p>
+            </AnimatePresence>
             <Button
               type="submit"
               disabled={pending}
@@ -269,11 +325,13 @@ function ClaimedView({
               onClick={() => copy(result.text)}
               className="h-8 gap-2 px-3 text-caption"
             >
-              {copied ? (
-                <CheckIcon strokeWidth={1.5} />
-              ) : (
-                <CopyIcon strokeWidth={1.5} />
-              )}
+              <IconSwap id={copied ? "done" : "copy"}>
+                {copied ? (
+                  <CheckIcon strokeWidth={1.5} />
+                ) : (
+                  <CopyIcon strokeWidth={1.5} />
+                )}
+              </IconSwap>
               {copied ? "Copied" : "Copy"}
             </Button>
           </div>
@@ -289,9 +347,9 @@ function ClaimedView({
         </div>
       ) : (
         <div className="border bg-card">
-          <ul className="divide-y">
+          <RevealGroup className="divide-y" amount={0}>
             {result.files.map((file, i) => (
-              <li
+              <RevealItem
                 key={`${file.name}-${i}`}
                 className="flex h-14 items-center gap-3 pr-2 pl-5 sm:pl-6"
               >
@@ -316,9 +374,9 @@ function ClaimedView({
                   <DownloadIcon strokeWidth={1.5} />
                   Save
                 </a>
-              </li>
+              </RevealItem>
             ))}
-          </ul>
+          </RevealGroup>
           <p className="border-t px-4 py-3 text-caption text-muted-foreground sm:px-6">
             Download didn&apos;t start? Use Save. These links stop working in{" "}
             {Math.round(Config.downloadUrlTtlSeconds / 60)} minutes.

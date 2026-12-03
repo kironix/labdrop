@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { motion } from "motion/react"
 
 import { cn } from "@/lib/utils"
 
@@ -20,6 +21,7 @@ export function Segmented<T extends string | number>({
   className?: string
 }) {
   const refs = React.useRef<(HTMLButtonElement | null)[]>([])
+  const indicatorId = React.useId()
 
   function onKeyDown(event: React.KeyboardEvent, index: number) {
     const step =
@@ -59,13 +61,23 @@ export function Segmented<T extends string | number>({
             onClick={() => onChange(option.value)}
             onKeyDown={(e) => onKeyDown(e, index)}
             className={cn(
-              "h-8 px-1 text-caption whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50 min-[360px]:px-2 sm:px-3",
+              "relative h-8 px-1 text-caption whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50 min-[360px]:px-2 sm:px-3",
               checked
-                ? "bg-card text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-border"
+                ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            {option.label}
+            {checked && (
+              <motion.span
+                layoutId={indicatorId}
+                aria-hidden="true"
+                className="absolute inset-0 bg-card shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-border"
+                transition={{ type: "spring", stiffness: 500, damping: 38 }}
+              />
+            )}
+            <span className="relative inline-flex items-center gap-1.5">
+              {option.label}
+            </span>
           </button>
         )
       })}

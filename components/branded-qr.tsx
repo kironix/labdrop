@@ -17,6 +17,7 @@ export function BrandedQr({
   className?: string
 }) {
   const ref = React.useRef<HTMLDivElement>(null)
+  const [ready, setReady] = React.useState<string | null>(null)
 
   React.useEffect(() => {
     if (!value) return
@@ -50,6 +51,7 @@ export function BrandedQr({
       node.replaceChildren()
       qr.append(node)
       node.querySelector("svg")?.setAttribute("aria-hidden", "true")
+      setReady(`${value}|${size}`)
     })
 
     return () => {
@@ -62,7 +64,11 @@ export function BrandedQr({
       ref={ref}
       role="img"
       aria-label={label}
-      className={cn("shrink-0 bg-white", className)}
+      data-ready={ready === `${value}|${size}` || undefined}
+      className={cn(
+        "shrink-0 bg-white opacity-0 transition-opacity duration-300 data-ready:opacity-100",
+        className
+      )}
       style={{ width: size, height: size }}
     />
   )

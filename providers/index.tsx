@@ -1,6 +1,7 @@
 "use client"
 
 import { ThemeProvider } from "@/providers/theme-provider"
+import { MotionConfig } from "motion/react"
 
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -17,10 +18,12 @@ export function Providers({
       enableSystem
       disableTransitionOnChange
     >
-      <TooltipProvider>
-        {children}
-        <Toaster position="bottom-center" />
-      </TooltipProvider>
+      <MotionConfig reducedMotion="user">
+        <TooltipProvider>
+          {children}
+          <Toaster position="bottom-center" />
+        </TooltipProvider>
+      </MotionConfig>
     </ThemeProvider>
   )
 }

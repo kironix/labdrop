@@ -6,6 +6,7 @@ import { Config, type ExpiryValue } from "@/config"
 import type { TDropType } from "@/types"
 import { formatBytes, pluralize } from "@/utils"
 import { FileIcon, FileTextIcon, UploadIcon, XIcon } from "lucide-react"
+import { AnimatePresence, motion } from "motion/react"
 import { toast } from "sonner"
 
 import { api, RequestError, uploadWithProgress } from "@/lib/api-client"
@@ -22,6 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { Swap } from "@/components/motion"
 import { Segmented } from "@/components/segmented"
 
 const modeOptions = [
@@ -279,146 +281,170 @@ export function DropComposer({
       </div>
 
       <div className="flex flex-col gap-6 p-4 sm:p-6">
-        {mode === "file" ? (
-          <div className="flex flex-col gap-3">
-            <div
-              role="button"
-              tabIndex={0}
-              aria-label="Choose files"
-              onClick={() => inputRef.current?.click()}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault()
-                  inputRef.current?.click()
-                }
-              }}
-              onDragOver={(e) => {
-                e.preventDefault()
-                setDragging(true)
-              }}
-              onDragLeave={() => setDragging(false)}
-              onDrop={(e) => {
-                e.preventDefault()
-                setDragging(false)
-                addFiles(e.dataTransfer.files)
-              }}
-              className={cn(
-                "flex min-h-40 flex-col items-center justify-center gap-3 border border-dashed px-4 py-10 text-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-                dragging
-                  ? "border-primary bg-primary/5"
-                  : "border-input hover:bg-muted/60"
-              )}
-            >
-              <UploadIcon
-                className="size-5 text-muted-foreground"
-                strokeWidth={1.5}
-              />
-              <div className="flex flex-col gap-1">
-                <p className="text-sm">
-                  Drop files here or{" "}
-                  <span className="font-medium text-accent-ink underline-offset-4 hover:underline">
-                    browse
-                  </span>
-                </p>
-                <p className="text-caption text-muted-foreground">
-                  PDFs, images, archives, code. You can also paste a screenshot.
-                </p>
-              </div>
-              <input
-                ref={inputRef}
-                type="file"
-                multiple
-                className="sr-only"
-                tabIndex={-1}
-                onChange={(e) => {
-                  addFiles(e.target.files)
-                  e.target.value = ""
+        <Swap id={mode} rise={false}>
+          {mode === "file" ? (
+            <div className="flex flex-col gap-3">
+              <div
+                role="button"
+                tabIndex={0}
+                aria-label="Choose files"
+                onClick={() => inputRef.current?.click()}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault()
+                    inputRef.current?.click()
+                  }
                 }}
-              />
-            </div>
-
-            {files.length > 0 && (
-              <ul className="divide-y border">
-                {files.map((file, index) => (
-                  <li
-                    key={`${file.name}-${file.size}-${index}`}
-                    className="flex h-11 items-center gap-3 pr-1.5 pl-3"
-                  >
-                    <FileIcon
-                      className="size-4 shrink-0 text-muted-foreground"
-                      strokeWidth={1.5}
-                    />
-                    <span className="min-w-0 flex-1 truncate text-sm">
-                      {file.name}
-                    </span>
-                    <span
-                      className={cn(
-                        "font-mono text-xs",
-                        file.size > maxFileBytes
-                          ? "text-destructive"
-                          : "text-muted-foreground"
-                      )}
-                    >
-                      {formatBytes(file.size)}
-                    </span>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      disabled={busy}
-                      aria-label={`Remove ${file.name}`}
-                      onClick={() =>
-                        setFiles((f) => f.filter((_, i) => i !== index))
-                      }
-                    >
-                      <XIcon strokeWidth={1.5} />
-                    </Button>
-                  </li>
-                ))}
-                <li className="flex h-9 items-center justify-between px-3 font-mono text-xs text-muted-foreground">
-                  <span>{pluralize(files.length, "file")}</span>
-                  <span className={cn(overSize && "text-destructive")}>
-                    {formatBytes(totalSize)} of{" "}
-                    {formatBytes(Config.limits.maxDropBytes)}
-                  </span>
-                </li>
-              </ul>
-            )}
-          </div>
-        ) : (
-          <div className="flex flex-col gap-3">
-            <Textarea
-              aria-label="Note or code"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder="Paste a link, a note or some code"
-              spellCheck={language === "plaintext"}
-              maxLength={Config.limits.maxTextLength}
-              className="min-h-56 resize-y px-3 py-2.5 font-mono text-caption leading-5 md:text-caption"
-            />
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <span className="text-caption text-muted-foreground">
-                Highlight as
-              </span>
-              <Select
-                items={languageItems}
-                value={language}
-                onValueChange={(v) => v && setLanguage(v as LanguageValue)}
+                onDragOver={(e) => {
+                  e.preventDefault()
+                  setDragging(true)
+                }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  setDragging(false)
+                  addFiles(e.dataTransfer.files)
+                }}
+                className={cn(
+                  "flex min-h-40 flex-col items-center justify-center gap-3 border border-dashed px-4 py-10 text-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+                  dragging
+                    ? "border-primary bg-primary/5"
+                    : "border-input hover:bg-muted/60"
+                )}
               >
-                <SelectTrigger className="h-8 max-w-full min-w-36 text-caption">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {languageItems.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                <UploadIcon
+                  className="size-5 text-muted-foreground"
+                  strokeWidth={1.5}
+                />
+                <div className="flex flex-col gap-1">
+                  <p className="text-sm">
+                    Drop files here or{" "}
+                    <span className="font-medium text-accent-ink underline-offset-4 hover:underline">
+                      browse
+                    </span>
+                  </p>
+                  <p className="text-caption text-muted-foreground">
+                    PDFs, images, archives, code. You can also paste a
+                    screenshot.
+                  </p>
+                </div>
+                <input
+                  ref={inputRef}
+                  type="file"
+                  multiple
+                  className="sr-only"
+                  tabIndex={-1}
+                  onChange={(e) => {
+                    addFiles(e.target.files)
+                    e.target.value = ""
+                  }}
+                />
+              </div>
+
+              <AnimatePresence initial={false}>
+                {files.length > 0 && (
+                  <motion.ul
+                    className="divide-y overflow-hidden border"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <AnimatePresence initial={false}>
+                      {files.map((file, index) => (
+                        <motion.li
+                          key={`${file.name}-${file.size}-${file.lastModified}`}
+                          layout="position"
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 44 }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{
+                            duration: 0.2,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          className="flex items-center gap-3 overflow-hidden pr-1.5 pl-3"
+                        >
+                          <FileIcon
+                            className="size-4 shrink-0 text-muted-foreground"
+                            strokeWidth={1.5}
+                          />
+                          <span className="min-w-0 flex-1 truncate text-sm">
+                            {file.name}
+                          </span>
+                          <span
+                            className={cn(
+                              "font-mono text-xs",
+                              file.size > maxFileBytes
+                                ? "text-destructive"
+                                : "text-muted-foreground"
+                            )}
+                          >
+                            {formatBytes(file.size)}
+                          </span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            disabled={busy}
+                            aria-label={`Remove ${file.name}`}
+                            onClick={() =>
+                              setFiles((f) => f.filter((_, i) => i !== index))
+                            }
+                          >
+                            <XIcon strokeWidth={1.5} />
+                          </Button>
+                        </motion.li>
+                      ))}
+                    </AnimatePresence>
+                    <motion.li
+                      layout="position"
+                      className="flex h-9 items-center justify-between px-3 font-mono text-xs text-muted-foreground"
+                    >
+                      <span>{pluralize(files.length, "file")}</span>
+                      <span className={cn(overSize && "text-destructive")}>
+                        {formatBytes(totalSize)} of{" "}
+                        {formatBytes(Config.limits.maxDropBytes)}
+                      </span>
+                    </motion.li>
+                  </motion.ul>
+                )}
+              </AnimatePresence>
             </div>
-          </div>
-        )}
+          ) : (
+            <div className="flex flex-col gap-3">
+              <Textarea
+                aria-label="Note or code"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="Paste a link, a note or some code"
+                spellCheck={language === "plaintext"}
+                maxLength={Config.limits.maxTextLength}
+                className="min-h-56 resize-y px-3 py-2.5 font-mono text-caption leading-5 md:text-caption"
+              />
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <span className="text-caption text-muted-foreground">
+                  Highlight as
+                </span>
+                <Select
+                  items={languageItems}
+                  value={language}
+                  onValueChange={(v) => v && setLanguage(v as LanguageValue)}
+                >
+                  <SelectTrigger className="h-8 max-w-full min-w-36 text-caption">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {languageItems.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          )}
+        </Swap>
 
         <div className="grid gap-6 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
@@ -461,11 +487,21 @@ export function DropComposer({
       </div>
 
       <div className="flex flex-col-reverse gap-3 border-t px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        {error && (
-          <p role="alert" className="text-caption text-destructive">
-            {error}
-          </p>
-        )}
+        <AnimatePresence initial={false}>
+          {error && (
+            <motion.p
+              key={error}
+              role="alert"
+              className="text-caption text-destructive"
+              initial={{ opacity: 0, x: -4 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+            >
+              {error}
+            </motion.p>
+          )}
+        </AnimatePresence>
         <Button
           type="submit"
           disabled={busy}

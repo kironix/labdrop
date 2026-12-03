@@ -1,11 +1,12 @@
 import Link from "next/link"
 
 import { Logo } from "@/components/logo"
+import { StickyHeader } from "@/components/sticky-header"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 
 export function SiteHeader() {
   return (
-    <header className="border-b">
+    <StickyHeader>
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
         <Logo />
         <nav className="flex items-center gap-1">
@@ -24,6 +25,6 @@ export function SiteHeader() {
           <ThemeSwitcher className="ml-1 sm:ml-2" />
         </nav>
       </div>
-    </header>
+    </StickyHeader>
   )
 }

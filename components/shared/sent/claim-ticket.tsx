@@ -5,6 +5,7 @@ import Link from "next/link"
 import type { TSenderTicket } from "@/types"
 import { formatPin, formatTimeLeft } from "@/utils"
 import { CheckIcon, CopyIcon, LockIcon } from "lucide-react"
+import { AnimatePresence, motion } from "motion/react"
 import { toast } from "sonner"
 
 import { api, RequestError } from "@/lib/api-client"
@@ -13,8 +14,12 @@ import { cn } from "@/lib/utils"
 import { useCopy } from "@/hooks/use-copy"
 import { useNow } from "@/hooks/use-now"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { BrandedQr } from "@/components/branded-qr"
+import { IconSwap, Swap } from "@/components/motion"
 import { PinDisplay } from "@/components/pin"
+
+import { TicketSkeleton } from "./ticket-skeleton"
 
 const POLL_MS = 4000
 
@@ -121,12 +126,17 @@ export function ClaimTicket({ code }: { code: string }) {
   }
 
   if (ticket === undefined) {
-    return <div className="h-[340px] border bg-card" aria-busy="true" />
+    return <TicketSkeleton />
   }
 
   if (ticket === null) {
     return (
-      <div className="flex flex-col items-start gap-4">
+      <motion.div
+        className="flex flex-col items-start gap-4"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+      >
         <h1 className="text-2xl font-medium">
           This tab doesn&apos;t hold drop {formatPin(code)}
         </h1>
@@ -141,7 +151,7 @@ export function ClaimTicket({ code }: { code: string }) {
         >
           Make a new drop
         </Link>
-      </div>
+      </motion.div>
     )
   }
 
@@ -153,8 +163,13 @@ export function ClaimTicket({ code }: { code: string }) {
   const ended = ending !== null
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-2">
+    <motion.div
+      className="flex flex-col gap-8"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <Swap id={ending ?? "live"} className="flex flex-col gap-2">
         <h1 className="text-2xl font-medium">
           {ended ? "This drop is gone" : "Open it on the other device"}
         </h1>
@@ -163,7 +178,7 @@ export function ClaimTicket({ code }: { code: string }) {
             ? endingCopy[ending].detail
             : "Scan the QR, or go to the link and type the code. Keep this tab open to destroy it early."}
         </p>
-      </div>
+      </Swap>
 
       <article
         aria-label={`Drop ${formatPin(code)}`}
@@ -189,11 +204,31 @@ export function ClaimTicket({ code }: { code: string }) {
               size="lg"
               className={cn("transition-opacity", ended && "opacity-35")}
             />
-            {ended && (
-              <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-6 border-2 border-destructive bg-card px-3 py-1 font-display text-lg font-medium whitespace-nowrap text-destructive">
-                {endingCopy[ending].stamp}
-              </span>
-            )}
+            <AnimatePresence>
+              {ended && (
+                <motion.span
+                  key={ending}
+                  className="absolute top-1/2 left-1/2 border-2 border-destructive bg-card px-3 py-1 font-display text-lg font-medium whitespace-nowrap text-destructive"
+                  initial={{
+                    opacity: 0,
+                    scale: 1.6,
+                    rotate: -14,
+                    x: "-50%",
+                    y: "-50%",
+                  }}
+                  animate={{
+                    opacity: 1,
+                    scale: 1,
+                    rotate: -6,
+                    x: "-50%",
+                    y: "-50%",
+                  }}
+                  transition={{ type: "spring", stiffness: 520, damping: 28 }}
+                >
+                  {endingCopy[ending].stamp}
+                </motion.span>
+              )}
+            </AnimatePresence>
           </div>
 
           {!ended && (
@@ -207,11 +242,13 @@ export function ClaimTicket({ code }: { code: string }) {
                 aria-label="Copy link"
                 onClick={() => copy(link)}
               >
-                {copied ? (
-                  <CheckIcon strokeWidth={1.5} />
-                ) : (
-                  <CopyIcon strokeWidth={1.5} />
-                )}
+                <IconSwap id={copied ? "done" : "copy"}>
+                  {copied ? (
+                    <CheckIcon strokeWidth={1.5} />
+                  ) : (
+                    <CopyIcon strokeWidth={1.5} />
+                  )}
+                </IconSwap>
               </Button>
             </div>
           )}
@@ -220,7 +257,13 @@ export function ClaimTicket({ code }: { code: string }) {
             <div className="flex flex-col gap-1">
               <dt className="text-xs text-muted-foreground">Burns in</dt>
               <dd className="font-mono text-sm whitespace-nowrap">
-                {ended || msLeft === null ? "—" : formatTimeLeft(msLeft)}
+                {ended ? (
+                  "—"
+                ) : msLeft === null ? (
+                  <Skeleton className="inline-block h-4 w-16 align-middle" />
+                ) : (
+                  formatTimeLeft(msLeft)
+                )}
               </dd>
             </div>
             <div className="flex flex-col gap-1">
@@ -317,6 +360,6 @@ export function ClaimTicket({ code }: { code: string }) {
           New drop
         </Link>
       </div>
-    </div>
+    </motion.div>
   )
 }
