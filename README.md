@@ -40,5 +40,5 @@ The code-cells mark lives in `lib/brand/mark.ts` and feeds the logo, the QR cent
 ## Deploy
 
 1. Deploy `../server` first and set its variables.
-2. Set `API_URL` to the server URL and `NEXT_PUBLIC_SITE_URL` to this site.
+2. Set `API_URL` to the server URL and `NEXT_PUBLIC_SITE_URL` to this site. A Vercel build fails without `API_URL`; elsewhere set `REQUIRE_API_URL=true` for the same check.
 3. Downloads stream through the client rewrite and the server, so they count toward bandwidth on both.

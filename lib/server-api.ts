@@ -3,6 +3,8 @@ import "server-only"
 import { headers } from "next/headers"
 import type { TApiError, TApiResponse } from "@/types"
 
+import { resolveApiBase } from "@/lib/api-base"
+
 const FORWARDED_HEADERS = ["x-forwarded-for", "x-real-ip", "user-agent"]
 
 export class ServerApiError extends Error {
@@ -15,11 +17,7 @@ export class ServerApiError extends Error {
 }
 
 export function apiUrl(path: string) {
-  const base = (process.env.API_URL ?? "http://localhost:8000").replace(
-    /\/+$/,
-    ""
-  )
-  return `${base}/api/v1${path}`
+  return `${resolveApiBase()}/api/v1${path}`
 }
 
 export async function serverApi<T>(
