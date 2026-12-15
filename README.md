@@ -18,6 +18,8 @@ pnpm dev
 
 Start the API first (see `../server/README.md`). `API_URL` defaults to `http://localhost:8000`.
 
+The file form displays the network quota from `/api/limits`. When you submit, the browser includes up to 32 header bytes per file in the request for upload URLs. The API checks file types and reserves the batch against the [upload policy](../server/README.md#upload-policy). If the quota is exhausted, the form keeps the selection and shows when to retry. Refresh older tabs after updating the API so they send the required headers.
+
 ## Layout
 
 ```

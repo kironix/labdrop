@@ -33,7 +33,20 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
     TApiResponse<T> | TApiError | null
 
   if (!res.ok || !body?.success) {
-    throw new RequestError(res.status, body?.message ?? "Something went wrong")
+    const message = body?.message ?? "Something went wrong"
+    const retryAfter = Number(
+      res.headers.get("Retry-After") ??
+        (body?.success === false ? body.retryAfter : undefined)
+    )
+    if (res.status === 429 && retryAfter > 0 && Number.isFinite(retryAfter)) {
+      const minutes = Math.ceil(retryAfter / 60)
+      const wait =
+        retryAfter < 60
+          ? `${retryAfter} second${retryAfter === 1 ? "" : "s"}`
+          : `${minutes} minute${minutes === 1 ? "" : "s"}`
+      throw new RequestError(res.status, `${message} Try again in ${wait}.`)
+    }
+    throw new RequestError(res.status, message)
   }
 
   return body.data

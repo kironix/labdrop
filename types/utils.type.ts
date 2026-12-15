@@ -13,6 +13,7 @@ export type TApiResponse<T> = {
 }
 
 export type TLimits = {
+  uploadQuota?: { maxFiles: number; maxBytes: number; windowMs: number }
   maxFileBytes: number
   maxDropBytes: number
   maxFiles: number

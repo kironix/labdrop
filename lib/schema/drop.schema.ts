@@ -69,7 +69,13 @@ export const createTextDropSchema = baseDropSchema.extend({
   language: z.enum(languageValues).default("plaintext"),
 })
 
+export const uploadHeaderBytes = 32
+
 export const dropFileSchema = z.object({
+  headerHex: z
+    .string()
+    .min(2)
+    .max(uploadHeaderBytes * 2),
   name: z.string().trim().min(1).max(255),
   size: z.number().int().min(1, "Empty files can't be sent"),
   contentType: z.string().max(255).default("application/octet-stream"),

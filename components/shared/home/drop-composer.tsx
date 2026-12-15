@@ -7,10 +7,9 @@ import type { TDropType, TLimits } from "@/types"
 import { formatBytes, pluralize } from "@/utils"
 import { FileIcon, FileTextIcon, UploadIcon, XIcon } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
-import { toast } from "sonner"
 
 import { api, RequestError, uploadWithProgress } from "@/lib/api-client"
-import { LANGUAGES, type LanguageValue } from "@/lib/schema"
+import { LANGUAGES, uploadHeaderBytes, type LanguageValue } from "@/lib/schema"
 import { saveSenderTicket } from "@/lib/sender-tickets"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -25,6 +24,28 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { Swap } from "@/components/motion"
 import { Segmented } from "@/components/segmented"
+
+async function fileMetadata(file: File) {
+  try {
+    const header = new Uint8Array(
+      await file.slice(0, uploadHeaderBytes).arrayBuffer()
+    )
+    const headerHex = Array.from(header, (byte) =>
+      byte.toString(16).padStart(2, "0")
+    ).join("")
+    return {
+      name: file.name,
+      size: file.size,
+      contentType: file.type || "application/octet-stream",
+      headerHex,
+    }
+  } catch {
+    throw new RequestError(
+      0,
+      `Could not read ${file.name}. Choose the file again.`
+    )
+  }
+}
 
 const modeOptions = [
   {
@@ -86,7 +107,7 @@ function FieldLabel({
 
 export function DropComposer({
   className,
-  limits: { maxFileBytes, maxDropBytes, maxFiles, maxTextLength },
+  limits: { maxFileBytes, maxDropBytes, maxFiles, maxTextLength, uploadQuota },
 }: {
   className?: string
   limits: TLimits
@@ -113,23 +134,28 @@ export function DropComposer({
 
   const addFiles = React.useCallback(
     (list: FileList | null) => {
-      if (!list?.length) return
+      if (busy || !list?.length) return
+      const next = [...files]
+      for (const file of Array.from(list)) {
+        const duplicate = next.some(
+          (f) =>
+            f.name.trim().normalize() === file.name.trim().normalize() &&
+            f.size === file.size
+        )
+        if (duplicate) {
+          setError(`${file.name} is already selected.`)
+          return
+        }
+        if (next.length >= maxFiles) {
+          setError(`Choose up to ${maxFiles} files per drop.`)
+          return
+        }
+        next.push(file)
+      }
       setError(null)
-      setFiles((current) => {
-        const next = [...current]
-        for (const file of Array.from(list)) {
-          const dupe = next.some(
-            (f) => f.name === file.name && f.size === file.size
-          )
-          if (!dupe) next.push(file)
-        }
-        if (next.length > maxFiles) {
-          toast.error(`Up to ${maxFiles} files in one drop`)
-        }
-        return next.slice(0, maxFiles)
-      })
+      setFiles(next)
     },
-    [maxFiles]
+    [busy, files, maxFiles]
   )
 
   React.useEffect(() => {
@@ -164,6 +190,7 @@ export function DropComposer({
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault()
+    if (busy) return
     const problem = validate()
     if (problem) {
       setError(problem)
@@ -188,11 +215,7 @@ export function DropComposer({
           : {
               ...common,
               type: "file",
-              files: files.map((f) => ({
-                name: f.name,
-                size: f.size,
-                contentType: f.type || "application/octet-stream",
-              })),
+              files: await Promise.all(files.map(fileMetadata)),
             }
       )
 
@@ -253,7 +276,9 @@ export function DropComposer({
 
   const submitLabel =
     phase.kind === "creating"
-      ? "Creating drop"
+      ? mode === "file"
+        ? "Checking files"
+        : "Creating drop"
       : phase.kind === "uploading"
         ? `Uploading ${phase.percent}%`
         : phase.kind === "finishing"
@@ -271,6 +296,7 @@ export function DropComposer({
           label="What to send"
           value={mode}
           onChange={(v) => {
+            if (busy) return
             setMode(v)
             setError(null)
           }}
@@ -338,6 +364,7 @@ export function DropComposer({
                   ref={inputRef}
                   type="file"
                   multiple
+                  disabled={busy}
                   className="sr-only"
                   tabIndex={-1}
                   onChange={(e) => {
@@ -346,6 +373,15 @@ export function DropComposer({
                   }}
                 />
               </div>
+
+              {uploadQuota && (
+                <p className="text-caption text-muted-foreground">
+                  Each network can send up to {uploadQuota.maxFiles} files
+                  totaling {formatBytes(uploadQuota.maxBytes)} every{" "}
+                  {uploadQuota.windowMs / 60000} minutes. Executable files are
+                  blocked.
+                </p>
+              )}
 
               <AnimatePresence initial={false}>
                 {files.length > 0 && (
@@ -393,9 +429,10 @@ export function DropComposer({
                             size="icon-sm"
                             disabled={busy}
                             aria-label={`Remove ${file.name}`}
-                            onClick={() =>
+                            onClick={() => {
+                              setError(null)
                               setFiles((f) => f.filter((_, i) => i !== index))
-                            }
+                            }}
                           >
                             <XIcon strokeWidth={1.5} />
                           </Button>
@@ -495,7 +532,7 @@ export function DropComposer({
             <motion.p
               key={error}
               role="alert"
-              className="text-caption text-destructive"
+              className="min-w-0 text-caption [overflow-wrap:anywhere] text-destructive"
               initial={{ opacity: 0, x: -4 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0 }}
