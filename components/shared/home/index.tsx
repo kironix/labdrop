@@ -30,7 +30,8 @@ export function Home({ limits }: { limits: TLimits }) {
             </h1>
             <p className="max-w-xl text-lg leading-7 text-muted-foreground">
               Drop a file, note or code. Open it on your phone with a 6-digit
-              code or the QR. Once it&apos;s opened, or time runs out, it burns.
+              PIN or the QR code. The PIN stops working after the last open or
+              when time runs out.
             </p>
             <p className="text-sm text-muted-foreground">
               Have a code?{" "}

@@ -72,10 +72,21 @@ export const api = {
     return request<TDropMeta>(`/api/drops/${code}`, { cache: "no-store" })
   },
   claimDrop(code: string, password?: string) {
-    return request<TClaimResponse>(`/api/drops/${code}/claim`, {
+    return request<TClaimResponse & { resumeToken: string }>(
+      `/api/drops/${code}/claim`,
+      {
+        method: "POST",
+        headers: jsonHeaders,
+        body: JSON.stringify(password ? { password } : {}),
+      }
+    )
+  },
+  resumeDrop(code: string, token: string, signal: AbortSignal) {
+    return request<TClaimResponse>(`/api/drops/${code}/resume`, {
       method: "POST",
       headers: jsonHeaders,
-      body: JSON.stringify(password ? { password } : {}),
+      body: JSON.stringify({ token }),
+      signal,
     })
   },
   destroyDrop(code: string, destroyToken: string) {

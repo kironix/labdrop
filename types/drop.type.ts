@@ -36,7 +36,7 @@ export type TCreateDropResponse = {
 
 export type TClaimedFile = TDropFileMeta & { url: string }
 
-export type TClaimResponse =
+export type TClaimResponse = { resumeUntil: string } & (
   | {
       type: "text"
       text: string
@@ -49,6 +49,7 @@ export type TClaimResponse =
       files: TClaimedFile[]
       remainingDownloads: number
     }
+)
 
 export type TSenderTicket = {
   code: string

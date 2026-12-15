@@ -1,5 +1,4 @@
 import * as React from "react"
-import { Config } from "@/config"
 import type { TClaimedFile } from "@/types"
 import { formatBytes } from "@/utils"
 import { ChevronDownIcon, DownloadIcon, FileIcon } from "lucide-react"
@@ -117,10 +116,6 @@ export function ReceivedFiles({ files }: { files: TClaimedFile[] }) {
           )
         })}
       </ul>
-      <p className="border-t px-4 py-3 text-caption text-muted-foreground sm:px-6">
-        File links expire {Config.downloadUrlTtlSeconds / 60} minutes after
-        opening.
-      </p>
     </div>
   )
 }

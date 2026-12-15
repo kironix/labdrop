@@ -4,7 +4,7 @@ import { CodeEntry } from "./code-entry"
 
 export function DropGone({
   code,
-  message = "This drop has expired or been destroyed",
+  message = "This drop is no longer available",
 }: {
   code?: string
   message?: string
@@ -19,9 +19,8 @@ export function DropGone({
         )}
         <h1 className="text-2xl font-medium">{message}</h1>
         <p className="max-w-prose text-muted-foreground">
-          Drops burn after they are opened or when their time runs out, and
-          nothing is kept. Check the code on the other screen, or ask for a new
-          drop.
+          The PIN may have expired, reached its open limit, or been disabled by
+          the sender. Check the code or ask for a new drop.
         </p>
       </div>
 

@@ -1,6 +1,8 @@
 # LabDrop
 
-Move a file, note or code snippet from a shared lab PC to your own device with a 6-digit PIN or QR code. No account. The drop is deleted after it is opened (1 or N times) or when it expires (10 min, 1 h, 24 h). See [PLAN.md](PLAN.md) for the full spec.
+Move a file, note or code snippet from a shared lab PC to your own device with a 6-digit PIN or QR code. No account. The PIN stops working at the open limit or expiry.
+
+After opening, the receiver can reload the same tab for up to five minutes, capped at the original expiry. The tab saves only a temporary token in session storage. A path-scoped cookie tells the server-rendered page to wait for that token check. The cookie grants no access. Reloads do not spend another open or extend the deadline.
 
 ## Stack
 

@@ -26,6 +26,7 @@ import { IconSwap, Swap } from "@/components/motion"
 import { PinDisplay } from "@/components/pin"
 
 import { DropGone } from "./drop-gone"
+import { ReceiveSkeleton } from "./receive-skeleton"
 import { ReceivedFiles } from "./received-files"
 
 function isCode(language: string | null) {
@@ -36,12 +37,80 @@ function languageLabel(value: string | null) {
   return LANGUAGES.find((l) => l.value === value)?.label ?? "Plain text"
 }
 
+function sessionKey(code: string) {
+  return `labdrop-receiver-${code}`
+}
+
+async function restoreDrop(code: string, signal: AbortSignal) {
+  let token: string | null = null
+  try {
+    token = sessionStorage.getItem(sessionKey(code))
+  } catch {
+    // Storage may be disabled on a shared computer.
+  }
+  if (token) {
+    try {
+      const result = await api.resumeDrop(code, token, signal)
+      return { stage: "claimed", result } as const
+    } catch (err) {
+      if (!(err instanceof RequestError) || err.status !== 404) throw err
+      sessionStorage.removeItem(sessionKey(code))
+    }
+  }
+  // A fresh tab shares the cookie but must open the drop for itself.
+  const meta = await api.getDrop(code)
+  return { stage: "locked", meta } as const
+}
+
+export function ResumeView({ code }: { code: string }) {
+  const [view, setView] = React.useState<
+    Awaited<ReturnType<typeof restoreDrop>> | "gone" | { error: string } | null
+  >(null)
+  React.useEffect(() => {
+    const controller = new AbortController()
+    restoreDrop(code, controller.signal).then(
+      (value) => {
+        if (!controller.signal.aborted) setView(value)
+      },
+      (err) => {
+        if (!controller.signal.aborted)
+          setView(
+            err instanceof RequestError && err.status === 404
+              ? "gone"
+              : {
+                  error:
+                    err instanceof RequestError
+                      ? err.message
+                      : "Couldn’t restore this drop.",
+                }
+          )
+      }
+    )
+    return () => controller.abort()
+  }, [code])
+
+  if (!view) return <ReceiveSkeleton />
+  if (view === "gone") return <DropGone code={code} />
+  if ("error" in view)
+    return (
+      <div className="flex flex-col items-start gap-4">
+        <p role="alert">{view.error}</p>
+        <a href={`/r/${code}`} className={buttonVariants()}>
+          Retry
+        </a>
+      </div>
+    )
+  if (view.stage === "locked") return <ReceiveView meta={view.meta} />
+  return <ClaimedView code={code} result={view.result} />
+}
+
 export function ReceiveView({ meta }: { meta: TDropMeta }) {
   const now = useNow()
   const [password, setPassword] = React.useState("")
   const [error, setError] = React.useState<string | null>(null)
   const [pending, setPending] = React.useState(false)
   const [result, setResult] = React.useState<TClaimResponse | null>(null)
+  const [canResume, setCanResume] = React.useState(true)
   const [gone, setGone] = React.useState(false)
   const passwordRef = React.useRef<HTMLInputElement>(null)
 
@@ -62,7 +131,18 @@ export function ReceiveView({ meta }: { meta: TDropMeta }) {
     setError(null)
 
     try {
-      setResult(await api.claimDrop(meta.code, password || undefined))
+      const { resumeToken, ...opened } = await api.claimDrop(
+        meta.code,
+        password || undefined
+      )
+      setPassword("")
+      setResult(opened)
+      try {
+        sessionStorage.setItem(sessionKey(meta.code), resumeToken)
+      } catch {
+        // A storage restriction must not lose the open we just spent.
+        setCanResume(false)
+      }
     } catch (err) {
       if (err instanceof RequestError && err.status === 404) {
         setGone(true)
@@ -82,7 +162,7 @@ export function ReceiveView({ meta }: { meta: TDropMeta }) {
   return (
     <Swap id={stage}>
       {stage === "claimed" && result ? (
-        <ClaimedView meta={meta} result={result} />
+        <ClaimedView code={meta.code} result={result} canResume={canResume} />
       ) : stage === "gone" ? (
         <DropGone code={meta.code} />
       ) : (
@@ -144,7 +224,7 @@ function LockedView({
         </h1>
         <p className="text-muted-foreground">
           {isLastOpen
-            ? "This is the last open. You won’t be able to reopen this drop."
+            ? "This is the last open. The PIN will stop working as soon as you open it."
             : `It can be opened ${pluralize(meta.remainingDownloads, "more time")} before it burns.`}
         </p>
       </div>
@@ -265,19 +345,21 @@ function LockedView({
 }
 
 function ClaimedView({
-  meta,
+  code,
   result,
+  canResume = true,
 }: {
-  meta: TDropMeta
+  code: string
   result: TClaimResponse
+  canResume?: boolean
 }) {
   const { copied, copy } = useCopy()
+  const now = useNow()
+  const timeLeft = now === null ? null : Date.parse(result.resumeUntil) - now
   const burned = result.remainingDownloads === 0
 
   const status = burned
-    ? result.type === "file"
-      ? "This was the last open. Download any files you want to keep before leaving this page."
-      : "Deleted from the server. This page is the only copy now."
+    ? "This was the last open. The PIN no longer works."
     : `It can be opened ${pluralize(result.remainingDownloads, "more time")}.`
 
   return (
@@ -293,6 +375,21 @@ function ClaimedView({
               : `Here are your ${result.files.length} files`}
         </h1>
         <p className="text-muted-foreground">{status}</p>
+        {timeLeft !== null && (
+          <p className="text-caption text-muted-foreground">
+            {!canResume
+              ? "Browser storage is disabled. Keep this page open."
+              : timeLeft > 0
+                ? `You can reload this tab for ${formatTimeLeft(timeLeft)} without using another open.`
+                : "This tab can no longer restore the drop on reload."}
+            {result.type === "file" &&
+              (timeLeft > 0
+                ? canResume
+                  ? " File links expire then too."
+                  : ` File links expire in ${formatTimeLeft(timeLeft)}.`
+                : " File links have expired.")}
+          </p>
+        )}
       </div>
 
       {result.type === "text" ? (
@@ -343,7 +440,7 @@ function ClaimedView({
           Send something back
         </Link>
         <span className="font-mono text-xs text-muted-foreground">
-          Drop {formatPin(meta.code)}
+          Drop {formatPin(code)}
         </span>
       </div>
     </div>

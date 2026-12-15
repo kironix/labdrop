@@ -11,7 +11,7 @@ export const Config = {
   slogan,
   tagLine: slogan,
   description:
-    "LabDrop moves a file, note or code snippet from a shared lab PC to your own device with a 6-digit PIN or QR code. No account, no login, and the drop is deleted after it is opened or when it expires.",
+    "LabDrop moves files, notes and code from a shared lab PC to your device with a 6-digit PIN or QR code. No account needed. The PIN stops working at the open limit or expiry.",
   keywords: [
     "labdrop",
     "file transfer",
@@ -46,7 +46,6 @@ export const Config = {
     { value: "24h", label: "24 hours", ms: 24 * 60 * MINUTE },
   ],
   downloadOptions: [1, 5, 10] as const,
-  downloadUrlTtlSeconds: 5 * 60,
 } as const
 
 export type ExpiryValue = (typeof Config.expiryOptions)[number]["value"]
