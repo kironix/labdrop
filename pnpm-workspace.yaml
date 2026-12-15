@@ -4,7 +4,6 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
 
-peerDependencyRules:
-  allowedVersions:
-    eslint: "10"
-    "@typescript/native": "7"
+overrides:
+  "eslint:peer": "10"
+  "@typescript/native:peer": "7"
