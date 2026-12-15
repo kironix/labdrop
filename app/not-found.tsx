@@ -18,7 +18,7 @@ export default function NotFound() {
           {"404".split("").map((digit, index) => (
             <span
               key={index}
-              className="grid h-20 w-16 place-items-center border bg-card font-display text-4xl font-medium text-primary sm:h-24 sm:w-20 sm:text-5xl"
+              className="grid h-20 w-16 place-items-center border bg-card font-display text-4xl font-medium text-accent-ink sm:h-24 sm:w-20 sm:text-5xl"
             >
               {digit}
             </span>
@@ -29,7 +29,7 @@ export default function NotFound() {
             <span className="sr-only">404 — </span>Page not found
           </h1>
           <p className="text-balance text-muted-foreground">
-            Check the link or enter your 6-digit code to open a drop.
+            Check the link or enter your 6‑digit code to open a drop.
           </p>
         </div>
         <div className="flex w-full flex-col gap-3 sm:flex-row sm:justify-center">

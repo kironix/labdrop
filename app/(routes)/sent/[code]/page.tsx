@@ -8,9 +8,16 @@ import { buttonVariants } from "@/components/ui/button"
 import { PageShell } from "@/components/page-shell"
 import { ClaimTicket } from "@/components/shared/sent/claim-ticket"
 
-export const metadata: Metadata = {
-  title: "Your drop",
-  robots: { index: false, follow: false },
+const codePattern = /^\d{6}$/
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/sent/[code]">): Promise<Metadata> {
+  const { code } = await params
+  return {
+    title: codePattern.test(code) ? "Your drop" : "Page not found",
+    robots: { index: false, follow: false },
+  }
 }
 
 async function getSentStatus(code: string) {
@@ -87,7 +94,7 @@ function Gone() {
 
 export default async function SentPage({ params }: PageProps<"/sent/[code]">) {
   const { code } = await params
-  if (!/^\d{6}$/.test(code)) notFound()
+  if (!codePattern.test(code)) notFound()
 
   return (
     <PageShell>
