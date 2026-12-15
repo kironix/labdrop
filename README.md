@@ -6,7 +6,7 @@ Move a file, note or code snippet from a shared lab PC to your own device with a
 
 - Next.js 16 (App Router), React 19, Tailwind CSS 4, shadcn/ui (base-lyra)
 - `qr-code-styling` for the branded QR
-- The backend lives in [`../server`](../server): Express, MongoDB, Cloudinary, shiki. This app rewrites `/api/*` to `${API_URL}/api/v1/*`, so the browser stays same-origin and signed upload and download links work unchanged
+- The backend lives in [`../server`](../server): Express, MongoDB, Cloudflare R2, shiki. This app rewrites `/api/*` to `${API_URL}/api/v1/*`, while the browser transfers files directly with signed R2 URLs. Add the client origin to the bucket CORS rules described in the [server setup](../server/README.md#private-r2-storage)
 
 ## Run locally
 

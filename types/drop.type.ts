@@ -22,9 +22,8 @@ export type TDropMeta = {
 
 export type TUploadTarget = {
   url: string
-  method: "PUT" | "POST"
+  method: "PUT"
   headers: Record<string, string>
-  fields?: Record<string, string>
 }
 
 export type TCreateDropResponse = {

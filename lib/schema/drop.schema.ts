@@ -80,12 +80,7 @@ export const createFileDropSchema = baseDropSchema.extend({
   files: z
     .array(dropFileSchema)
     .min(1, "Add at least one file")
-    .max(Config.limits.maxFiles, `Up to ${Config.limits.maxFiles} files`)
-    .refine(
-      (files) =>
-        files.reduce((sum, f) => sum + f.size, 0) <= Config.limits.maxDropBytes,
-      `Files add up to more than ${Config.limits.maxDropBytes / 1024 / 1024} MB`
-    ),
+    .max(Config.limits.maxFiles, `Up to ${Config.limits.maxFiles} files`),
 })
 
 export const createDropSchema = z.discriminatedUnion("type", [

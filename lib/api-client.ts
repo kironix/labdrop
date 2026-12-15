@@ -88,18 +88,19 @@ export function uploadWithProgress(
     xhr.onload = () =>
       xhr.status >= 200 && xhr.status < 300
         ? resolve()
-        : reject(new RequestError(xhr.status, `Upload of ${file.name} failed`))
+        : reject(
+            new RequestError(
+              xhr.status,
+              `Upload of ${file.name} failed (HTTP ${xhr.status}). Try again.`
+            )
+          )
     xhr.onerror = () =>
-      reject(new RequestError(0, `Upload of ${file.name} failed`))
-    if (target.fields) {
-      const form = new FormData()
-      for (const [name, value] of Object.entries(target.fields)) {
-        form.append(name, value)
-      }
-      form.append("file", file, "upload")
-      xhr.send(form)
-    } else {
-      xhr.send(file)
-    }
+      reject(
+        new RequestError(
+          0,
+          `Could not reach file storage for ${file.name}. Check your connection and retry.`
+        )
+      )
+    xhr.send(file)
   })
 }

@@ -4,17 +4,16 @@ import type { TLimits } from "@/types"
 import { serverApi } from "@/lib/server-api"
 import { Home } from "@/components/shared/home"
 
-async function getMaxFileBytes() {
+async function getUploadLimits() {
   try {
-    const limits = await serverApi<TLimits>("/limits", {
-      next: { revalidate: 300 },
+    return await serverApi<TLimits>("/limits", {
+      cache: "no-store",
     })
-    return limits.maxFileBytes
   } catch {
-    return Config.limits.maxDropBytes
+    return { ...Config.limits, maxFileBytes: Config.limits.maxDropBytes }
   }
 }
 
 export default async function Page() {
-  return <Home maxFileBytes={await getMaxFileBytes()} />
+  return <Home limits={await getUploadLimits()} />
 }

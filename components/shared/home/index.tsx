@@ -1,4 +1,5 @@
 import Link from "next/link"
+import type { TLimits } from "@/types"
 
 import { Backdrop } from "@/components/backdrop"
 import { RevealGroup, RevealItem } from "@/components/motion"
@@ -12,7 +13,7 @@ const facts = [
   "Wrong codes are rate limited per network",
 ]
 
-export function Home({ maxFileBytes }: { maxFileBytes?: number }) {
+export function Home({ limits }: { limits: TLimits }) {
   return (
     <div className="relative isolate flex min-h-svh flex-col">
       <Backdrop />
@@ -41,7 +42,7 @@ export function Home({ maxFileBytes }: { maxFileBytes?: number }) {
               </Link>
             </p>
           </div>
-          <DropComposer maxFileBytes={maxFileBytes} />
+          <DropComposer limits={limits} />
           <RevealGroup className="flex flex-col gap-2 text-caption leading-5 text-muted-foreground sm:flex-row sm:gap-6">
             {facts.map((fact) => (
               <RevealItem key={fact}>{fact}</RevealItem>

@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { Config, type ExpiryValue } from "@/config"
-import type { TDropType } from "@/types"
+import type { TDropType, TLimits } from "@/types"
 import { formatBytes, pluralize } from "@/utils"
 import { FileIcon, FileTextIcon, UploadIcon, XIcon } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
@@ -86,11 +86,10 @@ function FieldLabel({
 
 export function DropComposer({
   className,
-  maxFileBytes = Config.limits.maxDropBytes,
+  limits: { maxFileBytes, maxDropBytes, maxFiles, maxTextLength },
 }: {
   className?: string
-
-  maxFileBytes?: number
+  limits: TLimits
 }) {
   const router = useRouter()
   const inputRef = React.useRef<HTMLInputElement>(null)
@@ -107,28 +106,31 @@ export function DropComposer({
   const [error, setError] = React.useState<string | null>(null)
 
   const totalSize = files.reduce((sum, f) => sum + f.size, 0)
-  const overSize = totalSize > Config.limits.maxDropBytes
-  const perFileCap = maxFileBytes < Config.limits.maxDropBytes
+  const overSize = totalSize > maxDropBytes
+  const perFileCap = maxFileBytes < maxDropBytes
   const tooBigFile = files.find((f) => f.size > maxFileBytes)
   const busy = phase.kind !== "idle"
 
-  function addFiles(list: FileList | null) {
-    if (!list?.length) return
-    setError(null)
-    setFiles((current) => {
-      const next = [...current]
-      for (const file of Array.from(list)) {
-        const dupe = next.some(
-          (f) => f.name === file.name && f.size === file.size
-        )
-        if (!dupe) next.push(file)
-      }
-      if (next.length > Config.limits.maxFiles) {
-        toast.error(`Up to ${Config.limits.maxFiles} files in one drop`)
-      }
-      return next.slice(0, Config.limits.maxFiles)
-    })
-  }
+  const addFiles = React.useCallback(
+    (list: FileList | null) => {
+      if (!list?.length) return
+      setError(null)
+      setFiles((current) => {
+        const next = [...current]
+        for (const file of Array.from(list)) {
+          const dupe = next.some(
+            (f) => f.name === file.name && f.size === file.size
+          )
+          if (!dupe) next.push(file)
+        }
+        if (next.length > maxFiles) {
+          toast.error(`Up to ${maxFiles} files in one drop`)
+        }
+        return next.slice(0, maxFiles)
+      })
+    },
+    [maxFiles]
+  )
 
   React.useEffect(() => {
     function onPaste(event: ClipboardEvent) {
@@ -141,7 +143,7 @@ export function DropComposer({
     }
     window.addEventListener("paste", onPaste)
     return () => window.removeEventListener("paste", onPaste)
-  }, [mode, busy])
+  }, [mode, busy, addFiles])
 
   function validate() {
     if (mode === "file") {
@@ -150,7 +152,7 @@ export function DropComposer({
       if (tooBigFile)
         return `${tooBigFile.name} is over ${formatBytes(maxFileBytes)}, the limit for one file`
       if (overSize)
-        return `Files add up to more than ${formatBytes(Config.limits.maxDropBytes)}`
+        return `Files add up to more than ${formatBytes(maxDropBytes)}`
     } else if (!text.trim()) {
       return "Write or paste something first"
     }
@@ -198,7 +200,8 @@ export function DropComposer({
         const loaded = files.map(() => 0)
         setPhase({ kind: "uploading", percent: 0 })
 
-        await Promise.all(
+        // Let all writes finish before deleting a failed batch.
+        const results = await Promise.allSettled(
           files.map((file, i) =>
             uploadWithProgress(created!.uploads[i], file, (bytes) => {
               loaded[i] = bytes
@@ -210,6 +213,9 @@ export function DropComposer({
             })
           )
         )
+
+        const failed = results.find((result) => result.status === "rejected")
+        if (failed) throw failed.reason
 
         setPhase({ kind: "finishing" })
         await api.finalizeDrop(created.code, created.destroyToken)
@@ -274,8 +280,8 @@ export function DropComposer({
         <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
           {mode === "file"
             ? perFileCap
-              ? `${formatBytes(maxFileBytes)} a file, ${formatBytes(Config.limits.maxDropBytes)} total`
-              : `Up to ${formatBytes(Config.limits.maxDropBytes)}`
+              ? `${formatBytes(maxFileBytes)} a file, ${formatBytes(maxDropBytes)} total`
+              : `Up to ${formatBytes(maxDropBytes)}`
             : `${text.length.toLocaleString("en-US")} chars`}
         </span>
       </div>
@@ -402,8 +408,7 @@ export function DropComposer({
                     >
                       <span>{pluralize(files.length, "file")}</span>
                       <span className={cn(overSize && "text-destructive")}>
-                        {formatBytes(totalSize)} of{" "}
-                        {formatBytes(Config.limits.maxDropBytes)}
+                        {formatBytes(totalSize)} of {formatBytes(maxDropBytes)}
                       </span>
                     </motion.li>
                   </motion.ul>
@@ -418,7 +423,7 @@ export function DropComposer({
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Paste a link, a note or some code"
                 spellCheck={language === "plaintext"}
-                maxLength={Config.limits.maxTextLength}
+                maxLength={maxTextLength}
                 className="min-h-56 resize-y px-3 py-2.5 font-mono text-caption leading-5 md:text-caption"
               />
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
