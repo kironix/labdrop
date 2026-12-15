@@ -8,7 +8,6 @@ import { formatBytes, formatPin, formatTimeLeft, pluralize } from "@/utils"
 import {
   CheckIcon,
   CopyIcon,
-  DownloadIcon,
   FileIcon,
   FileTextIcon,
   LockIcon,
@@ -21,12 +20,13 @@ import { cn } from "@/lib/utils"
 import { useCopy } from "@/hooks/use-copy"
 import { useNow } from "@/hooks/use-now"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { PasswordInput } from "@/components/ui/password-input"
 import { Skeleton } from "@/components/ui/skeleton"
-import { IconSwap, RevealGroup, RevealItem, Swap } from "@/components/motion"
+import { IconSwap, Swap } from "@/components/motion"
 import { PinDisplay } from "@/components/pin"
 
 import { DropGone } from "./drop-gone"
+import { ReceivedFiles } from "./received-files"
 
 function isCode(language: string | null) {
   return Boolean(language && language !== "plaintext")
@@ -34,16 +34,6 @@ function isCode(language: string | null) {
 
 function languageLabel(value: string | null) {
   return LANGUAGES.find((l) => l.value === value)?.label ?? "Plain text"
-}
-
-function triggerDownload(url: string, name: string) {
-  const a = document.createElement("a")
-  a.href = url
-  a.download = name
-  a.rel = "noopener"
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
 }
 
 export function ReceiveView({ meta }: { meta: TDropMeta }) {
@@ -72,14 +62,7 @@ export function ReceiveView({ meta }: { meta: TDropMeta }) {
     setError(null)
 
     try {
-      const claimed = await api.claimDrop(meta.code, password || undefined)
-      setResult(claimed)
-
-      if (claimed.type === "file") {
-        claimed.files.forEach((file, i) => {
-          window.setTimeout(() => triggerDownload(file.url, file.name), i * 400)
-        })
-      }
+      setResult(await api.claimDrop(meta.code, password || undefined))
     } catch (err) {
       if (err instanceof RequestError && err.status === 404) {
         setGone(true)
@@ -146,8 +129,8 @@ function LockedView({
         ? "Show code"
         : "Show note"
       : meta.files.length === 1
-        ? "Download file"
-        : `Download ${meta.files.length} files`
+        ? "Open file"
+        : `Open ${meta.files.length} files`
 
   return (
     <div className="flex flex-col gap-8">
@@ -161,7 +144,7 @@ function LockedView({
         </h1>
         <p className="text-muted-foreground">
           {isLastOpen
-            ? "This is the last open. It is deleted right after."
+            ? "This is the last open. You won’t be able to reopen this drop."
             : `It can be opened ${pluralize(meta.remainingDownloads, "more time")} before it burns.`}
         </p>
       </div>
@@ -234,17 +217,15 @@ function LockedView({
                 />
                 Password
               </label>
-              <Input
+              <PasswordInput
                 ref={passwordRef}
                 id="claim-password"
-                type="password"
                 autoComplete="off"
                 autoFocus
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 aria-invalid={Boolean(error) || undefined}
                 maxLength={Config.limits.maxPasswordLength}
-                className="h-10 px-3 text-sm md:text-sm"
               />
             </div>
           )}
@@ -294,7 +275,9 @@ function ClaimedView({
   const burned = result.remainingDownloads === 0
 
   const status = burned
-    ? "Deleted from the server. This page is the only copy now."
+    ? result.type === "file"
+      ? "This was the last open. Download any files you want to keep before leaving this page."
+      : "Deleted from the server. This page is the only copy now."
     : `It can be opened ${pluralize(result.remainingDownloads, "more time")}.`
 
   return (
@@ -306,8 +289,8 @@ function ClaimedView({
               ? "Here's the code"
               : "Here's the note"
             : result.files.length === 1
-              ? "Downloading your file"
-              : `Downloading ${result.files.length} files`}
+              ? "Here’s your file"
+              : `Here are your ${result.files.length} files`}
         </h1>
         <p className="text-muted-foreground">{status}</p>
       </div>
@@ -346,42 +329,7 @@ function ClaimedView({
           </div>
         </div>
       ) : (
-        <div className="border bg-card">
-          <RevealGroup className="divide-y" amount={0}>
-            {result.files.map((file, i) => (
-              <RevealItem
-                key={`${file.name}-${i}`}
-                className="flex h-14 items-center gap-3 pr-2 pl-5 sm:pl-6"
-              >
-                <FileIcon
-                  className="size-4 shrink-0 text-muted-foreground"
-                  strokeWidth={1.5}
-                />
-                <span className="min-w-0 flex-1 truncate text-sm">
-                  {file.name}
-                </span>
-                <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
-                  {formatBytes(file.size)}
-                </span>
-                <a
-                  href={file.url}
-                  download={file.name}
-                  className={cn(
-                    buttonVariants({ variant: "outline", size: "sm" }),
-                    "h-8 gap-2 px-3 text-caption"
-                  )}
-                >
-                  <DownloadIcon strokeWidth={1.5} />
-                  Save
-                </a>
-              </RevealItem>
-            ))}
-          </RevealGroup>
-          <p className="border-t px-4 py-3 text-caption text-muted-foreground sm:px-6">
-            Download didn&apos;t start? Use Save. These links stop working in{" "}
-            {Math.round(Config.downloadUrlTtlSeconds / 60)} minutes.
-          </p>
-        </div>
+        <ReceivedFiles files={result.files} />
       )}
 
       <div className="flex flex-wrap items-center gap-3">

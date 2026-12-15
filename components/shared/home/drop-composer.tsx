@@ -14,7 +14,7 @@ import { LANGUAGES, type LanguageValue } from "@/lib/schema"
 import { saveSenderTicket } from "@/lib/sender-tickets"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { PasswordInput } from "@/components/ui/password-input"
 import {
   Select,
   SelectContent,
@@ -478,15 +478,13 @@ export function DropComposer({
           <FieldLabel htmlFor="drop-password" hint="Optional">
             Password
           </FieldLabel>
-          <Input
+          <PasswordInput
             id="drop-password"
-            type="password"
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             maxLength={Config.limits.maxPasswordLength}
             placeholder="Asked for before opening"
-            className="h-10 px-3 text-sm md:text-sm"
           />
         </div>
       </div>
