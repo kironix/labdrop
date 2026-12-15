@@ -269,7 +269,7 @@ export function DropComposer({
             setError(null)
           }}
           options={modeOptions}
-          className="auto-cols-auto"
+          className="w-full sm:w-auto sm:auto-cols-auto"
         />
         <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
           {mode === "file"
