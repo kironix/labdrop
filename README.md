@@ -1,48 +1,47 @@
-# LabDrop
+<div align="center">
+  <img src="app/icon.svg" alt="LabDrop" width="76" height="76" />
 
-Move a file, note or code snippet from a shared lab PC to your own device with a 6-digit PIN or QR code. No account. The PIN stops working at the open limit or expiry.
+  <h1>LabDrop</h1>
 
-After opening, the receiver can reload the same tab for up to five minutes, capped at the original expiry. The tab saves only a temporary token in session storage. A path-scoped cookie tells the server-rendered page to wait for that token check. The cookie grants no access. Reloads do not spend another open or extend the deadline.
+  <p>
+    Send files, notes and code from a shared lab PC to your own device.<br />
+    Open with a 6-digit PIN or QR code — no account needed, burns at the open limit or expiry.
+  </p>
 
-## Stack
+  <p>
+    <img src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
+    <img src="https://img.shields.io/badge/React-19-20232a?style=flat-square&logo=react&logoColor=61DAFB" alt="React 19" />
+    <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+    <img src="https://img.shields.io/badge/6--digit_PIN-burns_on_limit-8b003d?style=flat-square" alt="6-digit PIN, burns on limit" />
+    <img src="https://img.shields.io/badge/max_drop-25_MiB-5e554a?style=flat-square" alt="25 MiB max drop" />
+  </p>
 
-- Next.js 16 (App Router), React 19, Tailwind CSS 4, shadcn/ui (base-lyra)
-- `qr-code-styling` for the branded QR
-- The backend lives in [`../server`](../server): Express, MongoDB, Cloudflare R2, shiki. This app rewrites `/api/*` to `${API_URL}/api/v1/*`, while the browser transfers files directly with signed R2 URLs. Add the client origin to the bucket CORS rules described in the [server setup](../server/README.md#private-r2-storage)
+  <p>
+    <a href="https://labdrop.kiron.dev">
+      <img src="https://img.shields.io/badge/Open_LabDrop-labdrop.kiron.dev-8b003d?style=for-the-badge&labelColor=1f1b16" alt="Open LabDrop at labdrop.kiron.dev" height="36" />
+    </a>
+  </p>
+</div>
 
-## Run locally
+---
 
-```bash
-pnpm install
-cp .env.example .env.local
-pnpm dev
-```
+## Features
 
-Start the API first (see `../server/README.md`). `API_URL` defaults to `http://localhost:8000`.
+- **No-account drops** — Move files, plain notes, or syntax-highlighted code snippets with a 6-digit PIN or branded QR code.
+- **Burn after reading** — Choose an expiry (`10m`, `1h`, or `24h`), an open limit (`1`, `5`, or `10`), and an optional password. The PIN stops working as soon as either limit hits.
+- **Safe same-tab reloads** — After opening a drop, the same tab can reload for up to 5 minutes (capped at drop expiry) without spending another open or extending the deadline.
+- **Direct file transfers** — Upload and download files directly through signed Cloudflare R2 URLs while the API enforces limits and file-type checks.
+- **Light & dark themes** — Built with accessible controls, live upload quota feedback, and responsive layouts.
 
-The file form displays the network quota from `/api/limits`. When you submit, the browser includes up to 32 header bytes per file in the request for upload URLs. The API checks file types and reserves the batch against the [upload policy](../server/README.md#upload-policy). If the quota is exhausted, the form keeps the selection and shows when to retry. Refresh older tabs after updating the API so they send the required headers.
+## How It Works
 
-## Layout
+1. Add files, a note, or a code snippet and pick an expiry, open limit, and optional password.
+2. Share the generated 6-digit PIN or QR code with your phone or laptop.
+3. Open the drop on the receiving device. The tab keeps a temporary resume token in `sessionStorage` so reloads within 5 minutes do not spend another open.
+4. Once the open limit or expiry is reached — or the sender destroys it early — the PIN stops working.
 
-```
-app/                      routes (pages in app/(routes))
-components/ui             shadcn components
-components/shared/*       feature components (home, sent, receive)
-config/                   app config, limits, expiry and download options
-hooks/  utils/  types/    client hooks, formatters, shared types
-lib/api-client.ts         browser calls to /api
-lib/server-api.ts         server component calls to the API, forwarding client IP headers
-lib/schema                form schemas and language list
-providers/                theme and toast providers
-styles/globals.css        palette and fonts
-```
+[Open LabDrop](https://labdrop.kiron.dev) · [Contributing](CONTRIBUTING.md)
 
-## Brand
+## Author
 
-The code-cells mark lives in `lib/brand/mark.ts` and feeds the logo, the QR center and the app icons. After changing it, run `pnpm icons` to regenerate `app/icon.svg`, `app/favicon.ico`, `app/apple-icon.png` and `public/icon-*.png`.
-
-## Deploy
-
-1. Deploy `../server` first and set its variables.
-2. Set `API_URL` to the server URL and `NEXT_PUBLIC_SITE_URL` to this site. A Vercel build fails without `API_URL`; elsewhere set `REQUIRE_API_URL=true` for the same check.
-3. Allow the client origin in the R2 bucket CORS rules for PUT and GET. Recipients preview files directly from signed URLs and choose which files to download.
+Built by [Toufiq Hasan Kiron](https://kiron.dev) ([@kiron0](https://github.com/kiron0)).
